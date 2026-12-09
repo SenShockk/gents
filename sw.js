@@ -1,4 +1,4 @@
-const V='gents-v1',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','data/woorden.json','data/gezegden.json','data/extra.json','data/audio.json'];
+const V='gents-v3',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','data/woorden.json','data/gezegden.json','data/extra.json','data/audio.json','data/tijdlijn.json','data/kaart.json','data/plekken.json','lib/leaflet.js','lib/leaflet.css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F))));
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
