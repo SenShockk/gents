@@ -1,112 +1,121 @@
 <!doctype html>
 <html lang="nl-BE"><head><meta charset="utf-8"><title>Gents Leren</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#9b1c1c">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#15110f">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
 <style>
-:root{--bg:#faf7f2;--fg:#222;--mu:#6b6b6b;--cd:#fff;--ac:#9b1c1c;--bd:#e4ddd2;--ok:#2e7d32;--no:#c62828;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#171513;--fg:#eee;--mu:#a8a39b;--cd:#24211e;--ac:#e0605a;--bd:#3a3631;--ok:#6fbf73;--no:#ef7b7b}}
+:root{--bg:#f6f2ea;--fg:#1d1917;--mu:#6b645c;--cd:#fff;--ac:#a31f1a;--go:#c8a24a;--bd:#e2d9c8;--hd:#15110f;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121010;--fg:#efe9df;--mu:#a69f94;--cd:#1e1a18;--ac:#e0605a;--bd:#38322d}}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom))}
-header{padding:14px 16px 4px;font-size:20px;font-weight:700;color:var(--ac)}
-main{max-width:640px;margin:0 auto;padding:8px 16px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--cd);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;color:var(--mu);padding:12px 2px;font:inherit;font-size:13px}
-nav button.on{color:var(--ac);font-weight:700}
-input,select,button.b{font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--fg)}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+header{background:var(--hd);color:var(--go);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;border-bottom:3px solid var(--go)}
+header small{display:block;font-size:12px;font-weight:400;color:#cfc6b6}
+main{max-width:660px;margin:0 auto;padding:8px 16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--hd);padding-bottom:env(safe-area-inset-bottom);z-index:1000}
+nav button{flex:1;border:0;background:none;color:#b5ab99;padding:12px 0;font:inherit;font-size:12px}
+nav button.on{color:var(--go);font-weight:700;box-shadow:inset 0 3px var(--go)}
+input,select,.b{font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--fg)}
 input[type=search]{width:100%;margin:8px 0}
-button.b{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.b{cursor:pointer}.p{background:var(--hd);color:var(--go);border-color:var(--hd)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1}
-.it,.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.it,.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:8px 0}
+.it{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .it b{color:var(--ac)}.mu{color:var(--mu);font-size:14px}
-.card{flex-direction:column;text-align:center;min-height:180px;justify-content:center;font-size:22px;cursor:pointer}
-.card .a{color:var(--ac);font-weight:700;margin-top:10px}
-.pl{border:0;background:var(--ac);color:#fff;border-radius:50%;width:34px;height:34px;flex:none}
-.opt{display:block;width:100%;text-align:left;margin:6px 0}
-.opt.r{border-color:var(--ok);color:var(--ok)}.opt.w{border-color:var(--no);color:var(--no)}
-.bar{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));background:var(--ac);color:#fff;padding:10px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fc{text-align:center;min-height:180px;display:flex;flex-direction:column;justify-content:center;font-size:22px;cursor:pointer}
+.fc .a{color:var(--ac);font-weight:700;margin-top:10px}
+.pl{border:0;background:var(--go);color:var(--hd);border-radius:50%;width:34px;height:34px;flex:none}
+.tl{border-left:3px solid var(--go);margin:8px 0 8px 6px;padding-left:14px}
+.tl .card{position:relative}.tl .card:before{content:"";position:absolute;left:-23px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--go);border:2px solid var(--bg)}
+.yr{color:var(--ac);font-weight:700;font-size:14px}.card h3{margin:2px 0 6px;font-size:17px}
+.chip{display:inline-block;border:1px solid var(--go);color:var(--fg);border-radius:20px;padding:4px 12px;margin:4px 6px 0 0;font:inherit;font-size:14px;background:none;cursor:pointer}
+.fact{border-left:3px solid var(--go);padding-left:10px;margin:8px 0;font-size:15px}
+.src{color:var(--mu);font-size:12px;margin-top:6px}
+#map{height:55vh;border-radius:12px;border:1px solid var(--bd);margin:8px 0;z-index:1}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--go);border:3px solid var(--hd)}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));background:var(--hd);color:var(--go);padding:10px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2000}
 .bar button{border:0;border-radius:8px;padding:6px 10px;font:inherit}
-h2{font-size:18px;margin:16px 0 4px}p{margin:6px 0}
+h2{font-size:18px;margin:16px 0 4px}p{margin:6px 0}a{color:var(--ac)}
 </style></head><body>
-<header>Gents Leren</header><main id="v"><p class="mu">Laden…</p></main>
+<header><span id="lg"></span><div>Gents Leren<small>Taal, geschiedenis en plekken van Gent</small></div></header>
+<main id="v"><p class="mu">Laden…</p></main>
 <nav id="nav"></nav><div id="t"></div>
+<script src="lib/leaflet.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const N=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const SETS={w:'Woorden',g:'Gezegden',x:'Namen en spelling'};
-let D={w:[],g:[],x:[],weet:[]},A=new Set(),P={},tab='zoek',ip=null;
+const SETS={w:'Woorden',g:'Gezegden'};
+let D={w:[],g:[],weet:[],tl:[],dos:{},kaart:[],pl:[]},A=new Set(),P={},tab='zoek',ip=null,map=null,back=null;
 try{P=JSON.parse(localStorage.getItem('gl_p')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('gl_p',JSON.stringify(P))}catch(e){}};
-const TABS=[['zoek','Zoek'],['leer','Leer'],['quiz','Quiz'],['weet','Weetjes'],['meer','Meer']];
+(()=>{let s='<svg width="38" height="38" viewBox="0 0 64 64"><g fill="#c8a24a">';
+ for(let i=0;i<14;i++){const a=i*2*Math.PI/14;s+=`<circle cx="${(32+Math.cos(a)*21).toFixed(1)}" cy="${(32+Math.sin(a)*21).toFixed(1)}" r="9"/>`}
+ s+='</g><circle cx="32" cy="32" r="19" fill="#e8cf86"/><circle cx="24" cy="27" r="2.2" fill="#15110f"/><circle cx="40" cy="27" r="2.2" fill="#15110f"/><path d="M28 33h8l-4 6z" fill="#15110f"/></svg>';$('#lg').innerHTML=s})();
+const TABS=[['zoek','Woorden'],['leer','Leer'],['tijd','Tijdlijn'],['kaart','Kaart'],['plek','Plekken'],['meer','Meer']];
 function nav(){$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}
-function go(t){tab=t;nav();({zoek:vZoek,leer:vLeer,quiz:vQuiz,weet:vWeet,meer:vMeer})[t]()}
+function go(t){tab=t;back=null;if(map){map.remove();map=null}nav();({zoek:vZoek,leer:vLeer,tijd:vTijd,kaart:vKaart,plek:vPlek,meer:vMeer})[t]();scrollTo(0,0)}
 const play=o=>A.has(o.i)?`<button class="pl" data-a="${o.i}" aria-label="Beluister">▶</button>`:'';
 const item=o=>`<div class="it"><div><b>${E(o.g)}</b><br><span class="mu">${E(o.n)}</span></div>${play(o)}</div>`;
 const opts=(id,o,sel)=>`<select id="${id}">${Object.entries(o).map(([k,v])=>`<option value="${k}"${k==sel?' selected':''}>${v}</option>`).join('')}</select>`;
+const chips=m=>(m||[]).map(x=>`<button class="chip" data-d="${x.id}">${E(x.t)}</button>`).join('');
 
 function vZoek(){
- const all=[...D.w,...D.g,...D.x];
+ const all=[...D.w,...D.g];
  $('#v').innerHTML='<input id="q" type="search" placeholder="Zoek Gents of Nederlands…" autocomplete="off"><div id="r"></div>';
  const run=()=>{const q=N($('#q').value.trim());
-  if(q.length<2){$('#r').innerHTML=`<p class="mu">${all.length} woorden, gezegden en uitdrukkingen. Typ om te zoeken.</p>`;return}
+  if(q.length<2){$('#r').innerHTML=`<p class="mu">${all.length} woorden en gezegden. Typ om te zoeken.</p>`;return}
   const m=all.filter(o=>N(o.n).includes(q)||N(o.g).includes(q));
-  const sc=o=>(N(o.n).startsWith(q)||N(o.g).startsWith(q))?0:1;
-  m.sort((a,b)=>sc(a)-sc(b));
+  const sc=o=>(N(o.n).startsWith(q)||N(o.g).startsWith(q))?0:1;m.sort((a,b)=>sc(a)-sc(b));
   $('#r').innerHTML=m.slice(0,80).map(item).join('')+(m.length>80?`<p class="mu">${m.length} resultaten, verfijn je zoekopdracht.</p>`:'')||'<p class="mu">Niets gevonden.</p>'};
  $('#q').oninput=run;run()}
 
-let L={set:'w',dir:0,cur:null,show:false};
-function pick(){const arr=D[L.set];if(!arr.length)return;
+let LS={set:'w',dir:0,cur:null,show:false};
+function pick(){const arr=D[LS.set];if(!arr.length)return;
  let c=arr;if(Math.random()>.2){const mn=Math.min(...arr.map(o=>P[o.i]||0));c=arr.filter(o=>(P[o.i]||0)===mn)}
- let o;do{o=c[Math.random()*c.length|0]}while(o===L.cur&&c.length>1);L.cur=o;L.show=false}
+ let o;do{o=c[Math.random()*c.length|0]}while(o===LS.cur&&c.length>1);LS.cur=o;LS.show=false}
 function vLeer(){
- if(!L.cur)pick();const o=L.cur;
- const done=D[L.set].filter(x=>(P[x.i]||0)>=3).length;
- $('#v').innerHTML=`<div class="row">${opts('ls',SETS,L.set)}${opts('ld',{0:'Nederlands → Gents',1:'Gents → Nederlands'},L.dir)}</div>
- <p class="mu">Geleerd: ${done} van ${D[L.set].length}</p>
- <div class="card" id="cd"><div>${E(L.dir?o.g:o.n)}</div>${L.show?`<div class="a">${E(L.dir?o.n:o.g)}</div>${play(o)}`:'<div class="mu">Tik om het antwoord te zien</div>'}</div>
- ${L.show?'<div class="row"><button class="b" id="no">Nog niet</button><button class="b p" id="ja">Wist ik</button></div>':''}`;
- $('#ls').onchange=e=>{L.set=e.target.value;L.cur=null;vLeer()};
- $('#ld').onchange=e=>{L.dir=+e.target.value;vLeer()};
- $('#cd').onclick=e=>{if(e.target.closest('.pl'))return;L.show=true;vLeer()};
+ if(!LS.cur)pick();const o=LS.cur;const done=D[LS.set].filter(x=>(P[x.i]||0)>=3).length;
+ $('#v').innerHTML=`<div class="row">${opts('ls',SETS,LS.set)}${opts('ld',{0:'Nederlands → Gents',1:'Gents → Nederlands'},LS.dir)}</div>
+ <p class="mu">Geleerd: ${done} van ${D[LS.set].length}</p>
+ <div class="card fc" id="cd"><div>${E(LS.dir?o.g:o.n)}</div>${LS.show?`<div class="a">${E(LS.dir?o.n:o.g)}</div>${play(o)}`:'<div class="mu">Tik om het antwoord te zien</div>'}</div>
+ ${LS.show?'<div class="row"><button class="b" id="no">Nog niet</button><button class="b p" id="ja">Wist ik</button></div>':''}`;
+ $('#ls').onchange=e=>{LS.set=e.target.value;LS.cur=null;vLeer()};$('#ld').onchange=e=>{LS.dir=+e.target.value;vLeer()};
+ $('#cd').onclick=e=>{if(e.target.closest('.pl'))return;LS.show=true;vLeer()};
  const ans=ok=>{P[o.i]=ok?Math.min(4,(P[o.i]||0)+1):0;save();pick();vLeer()};
- if(L.show){$('#ja').onclick=()=>ans(1);$('#no').onclick=()=>ans(0)}}
+ if(LS.show){$('#ja').onclick=()=>ans(1);$('#no').onclick=()=>ans(0)}}
 
-let Q=null,QS={set:'w',dir:0};
-const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-function qStart(){
- const arr=D[QS.set],ak=o=>QS.dir?o.g:o.n,pk=o=>QS.dir?o.n:o.g;
- const qs=shuf(arr).slice(0,10).map(o=>{
-  const d=shuf(arr.filter(x=>ak(x)!==ak(o)&&pk(x)!==pk(o))).slice(0,3);
-  return{o,opts:shuf([o,...d]),done:null}});
- Q={qs,i:0,s:0};vQuiz()}
-function vQuiz(){
- if(!Q){$('#v').innerHTML=`<h2>Quiz</h2><p class="mu">10 vragen, meerkeuze.</p><div class="row">${opts('qs',SETS,QS.set)}${opts('qd',{0:'Gents → Nederlands',1:'Nederlands → Gents'},QS.dir)}</div><button class="b p" id="go">Start</button>`;
-  $('#qs').onchange=e=>QS.set=e.target.value;$('#qd').onchange=e=>QS.dir=+e.target.value;$('#go').onclick=qStart;return}
- if(Q.i>=Q.qs.length){$('#v').innerHTML=`<h2>Klaar!</h2><p>Score: ${Q.s} / ${Q.qs.length}</p><button class="b p" id="ag">Nog eens</button>`;$('#ag').onclick=()=>{Q=null;vQuiz()};return}
- const q=Q.qs[Q.i],o=q.o,ak=x=>QS.dir?x.g:x.n,pk=x=>QS.dir?x.n:x.g;
- $('#v').innerHTML=`<p class="mu">Vraag ${Q.i+1} van ${Q.qs.length}</p><div class="card" style="cursor:default;min-height:100px">${E(pk(o))}${play(o)}</div>
- ${q.opts.map((x,j)=>`<button class="b opt" data-j="${j}">${E(ak(x))}</button>`).join('')}
- ${q.done!==null?'<button class="b p" id="nx">Volgende</button>':''}`;
- document.querySelectorAll('.opt').forEach(b=>{
-  if(q.done!==null){const x=q.opts[b.dataset.j];if(x===o)b.classList.add('r');else if(+b.dataset.j===q.done)b.classList.add('w')}
-  b.onclick=()=>{if(q.done!==null)return;q.done=+b.dataset.j;const ok=q.opts[q.done]===o;if(ok)Q.s++;P[o.i]=ok?Math.min(4,(P[o.i]||0)+1):0;save();vQuiz()}});
- if(q.done!==null)$('#nx').onclick=()=>{Q.i++;vQuiz()}}
+function vTijd(){
+ $('#v').innerHTML='<p class="mu">Van de eerste abdijen tot vandaag. Tik op een naam of begrip voor meer.</p><div class="tl">'+D.tl.map(e=>`<div class="card"><div class="yr">${E(e.j)}</div><h3>${E(e.t)}</h3><p>${E(e.x)}</p>${e.w?`<div class="fact">${E(e.w)}</div>`:''}<div>${chips(e.m)}</div><div class="src">Bron: ${E(e.b)}</div></div>`).join('')+'</div>'}
+function vDos(id){
+ const d=D.dos[id];if(!d)return;back=back||tab;if(map){map.remove();map=null}
+ $('#v').innerHTML=`<button class="b" id="bk">← Terug</button><div class="card"><div class="yr">${E(d.k)}</div><h3>${E(d.n)}</h3><p>${E(d.x)}</p><div>${chips(d.m)}</div><div class="src">Bron: ${E(d.b)}</div></div>`;
+ $('#bk').onclick=()=>go(back);scrollTo(0,0)}
 
-function vWeet(){
- $('#v').innerHTML=`<h2>Zo klap je Gents</h2><div class="card" style="cursor:default;text-align:left;align-items:flex-start;font-size:16px;min-height:0">
- <p>• <b>oo</b> spreek je uit als <b>uu</b>.</p><p>• <b>aa</b> klinkt als <b>oa</b>.</p><p>• Korte klanken zoals <b>a</b> rek je lang uit (kat = ka-atte).</p><p>• De <b>h</b> spreek je zelden uit.</p></div>
- <h2>Weetjes</h2>${D.weet.map(t=>`<div class="it">${E(t)}</div>`).join('')}`}
+function vKaart(){
+ $('#v').innerHTML='<div id="map"></div><p class="mu">De kaart heeft internet nodig. De lijst hieronder werkt ook offline. Posities zijn bij benadering. Kaart © OpenStreetMap.</p><div id="kl"></div>';
+ $('#kl').innerHTML=D.kaart.map((k,i)=>`<div class="it" data-k="${i}"><div><b>${E(k.n)}</b><br><span class="mu">${E(k.x)}</span></div></div>`).join('');
+ const Lf=window.L;
+ if(Lf&&Lf.map){
+  map=Lf.map('map').setView([51.0538,3.725],15);
+  Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  D.kaart.forEach(k=>Lf.marker([k.la,k.lo],{icon:Lf.divIcon({className:'',html:'<div class="dot"></div>',iconSize:[18,18]})}).addTo(map)
+   .bindPopup(`<b>${E(k.n)}</b><br>${E(k.x)}${k.d?`<br><button class="chip" data-d="${k.d}">Lees meer</button>`:''}`));
+ }else $('#map').outerHTML='<p class="mu">De kaart kon niet laden.</p>'}
+function vPlek(){
+ const ks=['Alles',...new Set(D.pl.map(p=>p.k))];
+ $('#v').innerHTML=`<p class="mu">Echt Gentse adressen. Controleer openingsuren zelf via de kaartlink.</p><div class="row">${opts('pf',Object.fromEntries(ks.map(k=>[k,k])),'Alles')}</div><div id="pl"></div>`;
+ const run=()=>{const f=$('#pf').value;$('#pl').innerHTML=D.pl.filter(p=>f=='Alles'||p.k==f).map(p=>`<div class="card"><div class="yr">${E(p.k)}${p.a?' · '+E(p.a):''}</div><h3>${E(p.n)}</h3><p>${E(p.x)}</p><a href="${E(p.u)}" target="_blank" rel="noopener">Open in kaarten</a><div class="src">Bron: visit.gent.be</div></div>`).join('')};
+ $('#pf').onchange=run;run()}
 
 function vMeer(){
  const std=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- const seen=Object.keys(P).length;
- $('#v').innerHTML=`<h2>Installeren</h2>${std?'<p class="mu">De app staat al op je toestel.</p>':ip?'<button class="b p" id="ins">Installeer deze app</button>':ios?'<p>Tik in Safari op <b>Deel</b> (vierkantje met pijl) en kies <b>Zet op beginscherm</b>.</p>':'<p class="mu">Gebruik het menu van je browser: “App installeren” of “Toevoegen aan startscherm”.</p>'}
- <h2>Voortgang</h2><p class="mu">${seen} items geoefend.</p>
- <div class="row"><button class="b" id="ex">Exporteer</button><button class="b" id="im">Importeer</button><button class="b" id="rs">Wis</button></div>
- <input type="file" id="fi" accept=".json" hidden>`;
+ $('#v').innerHTML=`<h2>Zo klap je Gents</h2><div class="card"><p>• <b>oo</b> spreek je uit als <b>uu</b>.</p><p>• <b>aa</b> klinkt als <b>oa</b>.</p><p>• Korte klanken zoals <b>a</b> rek je lang uit (kat = ka-atte).</p><p>• De <b>h</b> spreek je zelden uit.</p></div>
+ <h2>Weetjes</h2>${D.weet.map(t=>`<div class="it">${E(t)}</div>`).join('')}
+ <h2>Installeren</h2>${std?'<p class="mu">De app staat al op je toestel.</p>':ip?'<button class="b p" id="ins">Installeer deze app</button>':ios?'<p>Tik in Safari op <b>Deel</b> (vierkantje met pijl) en kies <b>Zet op beginscherm</b>.</p>':'<p class="mu">Gebruik het menu van je browser: “App installeren” of “Toevoegen aan startscherm”.</p>'}
+ <h2>Voortgang</h2><p class="mu">${Object.keys(P).length} items geoefend.</p>
+ <div class="row"><button class="b" id="ex">Exporteer</button><button class="b" id="im">Importeer</button><button class="b" id="rs">Wis</button></div><input type="file" id="fi" accept=".json" hidden>`;
  if($('#ins'))$('#ins').onclick=()=>{ip.prompt();ip=null;vMeer()};
  $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download='gents-voortgang.json';a.click()};
  $('#im').onclick=()=>$('#fi').click();
@@ -114,13 +123,16 @@ function vMeer(){
  $('#rs').onclick=()=>{if($('#rs').dataset.s){P={};save();vMeer()}else{$('#rs').dataset.s=1;$('#rs').textContent='Zeker? Tik nog eens'}}}
 
 function toast(m,btn,fn){const t=$('#t');t.innerHTML=`<div class="bar"><span>${m}</span>${btn?`<button id="tb">${btn}</button>`:''}</div>`;if(btn)$('#tb').onclick=fn;else setTimeout(()=>t.innerHTML='',4000)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)new Audio('audio/'+b.dataset.a+'.mp3').play().catch(()=>toast('Audio niet beschikbaar'))});
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-a]');if(a){new Audio('audio/'+a.dataset.a+'.mp3').play().catch(()=>toast('Audio niet beschikbaar'));return}
+ const d=e.target.closest('[data-d]');if(d){vDos(d.dataset.d);return}
+ const k=e.target.closest('[data-k]');if(k&&map){const p=D.kaart[+k.dataset.k];map.flyTo([p.la,p.lo],17);scrollTo(0,0)}});
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(tab=='meer')vMeer()});
 
 (async()=>{
- try{const[w,g,x,a]=await Promise.all(['woorden','gezegden','extra','audio'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));
-  D.w=w;D.g=g;D.x=x.namen;D.weet=x.weetjes;A=new Set(a);go('zoek')}
+ try{const[w,g,x,a,t,k,p]=await Promise.all(['woorden','gezegden','extra','audio','tijdlijn','kaart','plekken'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));
+  D.w=w;D.g=g;D.weet=x.weetjes;A=new Set(a);D.tl=t.p;D.dos=t.d;D.kaart=k;D.pl=p;go('zoek')}
  catch(e){$('#v').innerHTML='<p>Kon de gegevens niet laden. Open de app eenmalig met internet.</p>'}
  if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(r=>r.addEventListener('updatefound',()=>{const w=r.installing;
