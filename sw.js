@@ -1,4 +1,4 @@
-const V='gents-v5',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','data/woorden.json','data/gezegden.json','data/extra.json','data/audio.json','data/tijdlijn.json','data/kaart.json','data/plekken.json','lib/leaflet.js','lib/leaflet.css','img/wapen.png','fonts/Doto-700.woff2','fonts/Doto-900.woff2','fonts/DMMono-400.woff2','fonts/DMMono-500.woff2'];
+const V='gents-v6',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','data/woorden.json','data/gezegden.json','data/extra.json','data/audio.json','data/tijdlijn.json','data/kaart.json','data/plekken.json','lib/leaflet.js','lib/leaflet.css','img/wapen.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F).then(()=>c.add('data/gent-kaart.json').catch(()=>{})))));
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
