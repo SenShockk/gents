@@ -35,9 +35,14 @@ input[type=search]{width:100%;margin:8px 0}
 .dot{width:18px;height:18px;border-radius:50%;background:var(--go);border:3px solid var(--hd)}
 .bar{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));background:var(--hd);color:var(--go);padding:10px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2000}
 .bar button{border:0;border-radius:8px;padding:6px 10px;font:inherit}
+#map{background:#efe9dc}
+.sl span{position:absolute;left:0;top:0;white-space:nowrap;font:600 11px system-ui,sans-serif;color:#3a342d;text-shadow:0 0 3px #efe9dc,0 0 3px #efe9dc,0 0 2px #efe9dc;pointer-events:none}
+@media(prefers-color-scheme:dark){.sl span{color:#e6dfd2;text-shadow:0 0 3px #1d1b19,0 0 3px #1d1b19}}
+.wp{display:block;max-width:55%;margin:8px auto}
+.leaflet-container{font:inherit}.leaflet-control-attribution{font-size:10px}.leaflet-popup-content{color:#1d1917}
 h2{font-size:18px;margin:16px 0 4px}p{margin:6px 0}a{color:var(--ac)}
 </style></head><body>
-<header><span id="lg"></span><div>Gents Leren<small>Taal, geschiedenis en plekken van Gent</small></div></header>
+<header><img src="img/wapen.png" alt="" height="46" style="display:block"><div>Gents Leren<small>Taal, geschiedenis en plekken van Gent</small></div></header>
 <main id="v"><p class="mu">Laden…</p></main>
 <nav id="nav"></nav><div id="t"></div>
 <script src="lib/leaflet.js"></script>
@@ -49,9 +54,6 @@ const SETS={w:'Woorden',g:'Gezegden'};
 let D={w:[],g:[],weet:[],tl:[],dos:{},kaart:[],pl:[]},A=new Set(),P={},tab='zoek',ip=null,map=null,back=null;
 try{P=JSON.parse(localStorage.getItem('gl_p')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('gl_p',JSON.stringify(P))}catch(e){}};
-(()=>{let s='<svg width="38" height="38" viewBox="0 0 64 64"><g fill="#c8a24a">';
- for(let i=0;i<14;i++){const a=i*2*Math.PI/14;s+=`<circle cx="${(32+Math.cos(a)*21).toFixed(1)}" cy="${(32+Math.sin(a)*21).toFixed(1)}" r="9"/>`}
- s+='</g><circle cx="32" cy="32" r="19" fill="#e8cf86"/><circle cx="24" cy="27" r="2.2" fill="#15110f"/><circle cx="40" cy="27" r="2.2" fill="#15110f"/><path d="M28 33h8l-4 6z" fill="#15110f"/></svg>';$('#lg').innerHTML=s})();
 const TABS=[['zoek','Woorden'],['leer','Leer'],['tijd','Tijdlijn'],['kaart','Kaart'],['plek','Plekken'],['meer','Meer']];
 function nav(){$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}
 function go(t){tab=t;back=null;if(map){map.remove();map=null}nav();({zoek:vZoek,leer:vLeer,tijd:vTijd,kaart:vKaart,plek:vPlek,meer:vMeer})[t]();scrollTo(0,0)}
@@ -89,19 +91,68 @@ function vTijd(){
  $('#v').innerHTML='<p class="mu">Van de eerste abdijen tot vandaag. Tik op een naam of begrip voor meer.</p><div class="tl">'+D.tl.map(e=>`<div class="card"><div class="yr">${E(e.j)}</div><h3>${E(e.t)}</h3><p>${E(e.x)}</p>${e.w?`<div class="fact">${E(e.w)}</div>`:''}<div>${chips(e.m)}</div><div class="src">Bron: ${E(e.b)}</div></div>`).join('')+'</div>'}
 function vDos(id){
  const d=D.dos[id];if(!d)return;back=back||tab;if(map){map.remove();map=null}
- $('#v').innerHTML=`<button class="b" id="bk">← Terug</button><div class="card"><div class="yr">${E(d.k)}</div><h3>${E(d.n)}</h3><p>${E(d.x)}</p><div>${chips(d.m)}</div><div class="src">Bron: ${E(d.b)}</div></div>`;
+ $('#v').innerHTML=`<button class="b" id="bk">← Terug</button><div class="card"><div class="yr">${E(d.k)}</div><h3>${E(d.n)}</h3>${d.i?`<img class="wp" src="${d.i}" alt="">`:''}<p>${E(d.x)}</p><div>${chips(d.m)}</div><div class="src">Bron: ${E(d.b)}</div></div>`;
  $('#bk').onclick=()=>go(back);scrollTo(0,0)}
 
+const dec=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i]/1e5,a[i+1]/1e5]);return o};
+let MP=null;
+async function loadMap(){if(MP!==null)return MP;try{const r=await fetch('data/gent-kaart.json');MP=r.ok?await r.json():false}catch(e){MP=false}return MP}
 function vKaart(){
- $('#v').innerHTML='<div id="map"></div><p class="mu">De kaart heeft internet nodig. De lijst hieronder werkt ook offline. Posities zijn bij benadering. Kaart © OpenStreetMap.</p><div id="kl"></div>';
+ $('#v').innerHTML='<div id="map"></div><p class="mu" id="mn">Kaart laden…</p><div id="kl"></div>';
  $('#kl').innerHTML=D.kaart.map((k,i)=>`<div class="it" data-k="${i}"><div><b>${E(k.n)}</b><br><span class="mu">${E(k.x)}</span></div></div>`).join('');
+ loadMap().then(m=>{if(tab!=='kaart'||map||!$('#map'))return;m?drawVec(m):drawTiles()})}
+function mkMap(bb){
  const Lf=window.L;
- if(Lf&&Lf.map){
-  map=Lf.map('map').setView([51.0538,3.725],15);
-  Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  D.kaart.forEach(k=>Lf.marker([k.la,k.lo],{icon:Lf.divIcon({className:'',html:'<div class="dot"></div>',iconSize:[18,18]})}).addTo(map)
-   .bindPopup(`<b>${E(k.n)}</b><br>${E(k.x)}${k.d?`<br><button class="chip" data-d="${k.d}">Lees meer</button>`:''}`));
- }else $('#map').outerHTML='<p class="mu">De kaart kon niet laden.</p>'}
+ map=Lf.map('map',{preferCanvas:true,zoomSnap:.5,minZoom:14,maxZoom:19,maxBounds:[[bb[0]-.004,bb[1]-.006],[bb[2]+.004,bb[3]+.006]],maxBoundsViscosity:1}).setView([51.0538,3.725],15.5);
+ map.attributionControl.setPrefix(false);
+ map.on('contextmenu',e=>Lf.popup().setLatLng(e.latlng).setContent(`<b>Nieuw punt?</b><br>${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}<br><span class="mu">Stuur me deze coördinaten met een beschrijving.</span>`).openOn(map));
+ D.kaart.forEach(k=>Lf.marker([k.la,k.lo],{icon:Lf.divIcon({className:'',html:'<div class="dot"></div>',iconSize:[18,18]})}).addTo(map)
+  .bindPopup(`<b>${E(k.n)}</b><br>${E(k.x)}${k.d?`<br><button class="chip" data-d="${k.d}">Lees meer</button>`:''}`));
+ return Lf}
+function drawTiles(){
+ if(!window.L||!window.L.map){$('#map').outerHTML='<p class="mu">De kaart kon niet laden.</p>';return}
+ const Lf=mkMap([51.033,3.701,51.069,3.75]);
+ Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ $('#mn').textContent='Tijdelijke online kaart: het offline kaartbestand is nog niet toegevoegd. Lang indrukken op de kaart toont coördinaten.'}
+function drawVec(m){
+ const Lf=mkMap(m.bbox),dk=matchMedia('(prefers-color-scheme: dark)').matches;
+ const C=dk?{bg:'#1d1b19',pk:'#2a3a2a',wa:'#2b4a63',bw:'#3a342d',bs:'#4a4238',cs:'#5a544c',r:'#8a847a',r0:'#c8a24a'}:{bg:'#efe9dc',pk:'#cfdcb5',wa:'#9ec3da',bw:'#ddd2bd',bs:'#cbbca0',cs:'#b8ad99',r:'#fff',r0:'#fff'};
+ $('#map').style.background=C.bg;
+ map.attributionControl.addAttribution('Kaartgegevens © OpenStreetMap-bijdragers');
+ const cv=Lf.canvas({padding:.3});
+ const grp=(arr,f,o)=>{const g=Lf.layerGroup();arr.forEach(a=>g.addLayer(Lf[f](dec(a),Object.assign({renderer:cv,interactive:false},o))));return g};
+ const G={pk:grp(m.pk,'polygon',{stroke:false,fillColor:C.pk,fillOpacity:1}),wa:grp(m.wa,'polygon',{stroke:false,fillColor:C.wa,fillOpacity:1}),
+  wl:grp(m.wl,'polyline',{color:C.wa,weight:4,lineCap:'round'}),
+  bw:grp(m.bw,'polygon',{color:C.bs,weight:.6,fillColor:C.bw,fillOpacity:1}),
+  rw:grp(m.rw,'polyline',{color:C.cs,weight:1.5,dashArray:'6 4'})};
+ const rd=c=>m.rd.filter(r=>r.c===c).map(r=>r.p),ro={lineCap:'round',lineJoin:'round'};
+ G.c0=grp(rd(0),'polyline',Object.assign({color:C.cs},ro));G.c1=grp(rd(1),'polyline',Object.assign({color:C.cs},ro));
+ G.f2=grp(rd(2),'polyline',Object.assign({color:C.r},ro));G.f1=grp(rd(1),'polyline',Object.assign({color:C.r},ro));G.f0=grp(rd(0),'polyline',Object.assign({color:C.r0},ro));
+ ['pk','wa','wl','rw','c0','c1','f2','f1','f0'].forEach(k=>G[k].addTo(map));
+ const wts=()=>{const z=map.getZoom(),k=Math.max(.7,(z-12.8)*.6),S=(g,w)=>g.eachLayer(l=>l.setStyle({weight:w}));
+  S(G.wl,k*3.2);S(G.c0,k*2.4+2.2);S(G.c1,k*1.6+2);S(G.f2,k*1.1);S(G.f1,k*1.6);S(G.f0,k*2.4);
+  const sb=z>=16;if(sb&&!map.hasLayer(G.bw)){G.bw.addTo(map);G.bw.eachLayer(l=>l.bringToBack())}if(!sb&&map.hasLayer(G.bw))map.removeLayer(G.bw)};
+ const cand=[];
+ m.rd.forEach(r=>{if(!r.n||r.c>2)return;const p=dec(r.p);if(p.length<2)return;
+  let L=0;const sg=[];for(let i=1;i<p.length;i++){const d=Math.hypot((p[i][0]-p[i-1][0])*111200,(p[i][1]-p[i-1][1])*69900);sg.push(d);L+=d}
+  if(L<30)return;let h=L/2,i=0;while(i<sg.length-1&&h>sg[i]){h-=sg[i];i++}
+  const t=sg[i]?h/sg[i]:0,a=p[i],b=p[i+1];let g=-Math.atan2(b[0]-a[0],(b[1]-a[1])*.63)*180/Math.PI;if(g>90)g-=180;if(g<-90)g+=180;
+  cand.push({n:r.n,la:a[0]+(b[0]-a[0])*t,lo:a[1]+(b[1]-a[1])*t,a:g,L,c:r.c})});
+ cand.sort((x,y)=>x.c-y.c||y.L-x.L);
+ const lg=Lf.layerGroup().addTo(map);
+ const place=()=>{lg.clearLayers();const z=map.getZoom();if(z<15)return;const bd=map.getBounds().pad(.05),used=[];let n=0;
+  for(const c of cand){
+   if(z<16&&c.c>0)continue;if(z<17&&(c.c>1||c.L<70))continue;
+   if(!bd.contains([c.la,c.lo]))continue;
+   const p=map.latLngToContainerPoint([c.la,c.lo]),w=c.n.length*(z>=17?6.8:6)+8,h=14,A=c.a*Math.PI/180;
+   const hx=Math.abs(Math.cos(A))*w/2+Math.abs(Math.sin(A))*h/2,hy=Math.abs(Math.sin(A))*w/2+Math.abs(Math.cos(A))*h/2;
+   const r=[p.x-hx,p.y-hy,p.x+hx,p.y+hy];
+   if(used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]))continue;
+   used.push(r);
+   lg.addLayer(Lf.marker([c.la,c.lo],{interactive:false,keyboard:false,icon:Lf.divIcon({className:'sl',html:`<span style="transform:translate(-50%,-50%) rotate(${c.a.toFixed(0)}deg)">${E(c.n)}</span>`,iconSize:[0,0]})}));
+   if(++n>260)break}};
+ map.on('zoomend',wts);map.on('moveend',place);wts();place();
+ $('#mn').textContent='Kaart werkt offline. Lang indrukken op de kaart toont de coördinaten voor een nieuw punt.'}
 function vPlek(){
  const ks=['Alles',...new Set(D.pl.map(p=>p.k))];
  $('#v').innerHTML=`<p class="mu">Echt Gentse adressen. Controleer openingsuren zelf via de kaartlink.</p><div class="row">${opts('pf',Object.fromEntries(ks.map(k=>[k,k])),'Alles')}</div><div id="pl"></div>`;
