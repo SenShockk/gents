@@ -127,10 +127,10 @@ const play=o=>{const k=o.i||o.id;return A.has(k)?`<button class="pl" data-a="${k
 const item=o=>`<div class="card it"><div><b>${E(o.g)}</b><br><span class="mut">${E(o.n)}</span></div>${play(o)}</div>`;
 const sel=(id,o,v)=>`<select id="${id}">${Object.entries(o).map(([k,x])=>`<option value="${k}"${k==v?' selected':''}>${x}</option>`).join('')}</select>`;
 const IC={muz:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',leer:'<rect x="3" y="7" width="14" height="13" rx="2.5"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/>',zoek:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',tijd:'<path d="M12 3v18"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="15" r="2"/><path d="M14 7h6M4 15h6"/>',kaart:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',plek:'<path d="M4 9l1.500-5h13L20 9"/><path d="M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9"/><path d="M5.500 12v8h13v-8"/>',meer:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
-const TABS=()=>[['leer','Leer'],['zoek','Zoek'],['ont','Ontdek'],['meer','Meer']];
+const TABS=()=>[['leer','Leer'],['zoek','Zoek'],['ont','Ontdek'],['nieuws','Nieuws'],['meer','Meer']];
 const nav=()=>{$('#nav').innerHTML=TABS().map(([k,n])=>`<button class="${tab===k?'on':''}" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${n}</button>`).join('')};
-IC.ont=IC.kaart;
-function go(t){tab=t;stack=[];cur=null;sess=null;if(map){map.remove();map=null}nav();({leer:vLeer,zoek:vZoek,ont:vOnt,meer:vMeer})[t]();scrollTo(0,0)}
+IC.ont=IC.kaart;IC.nieuws='<path d="M5 5h11v14H6a1 1 0 0 1-1-1z"/><path d="M16 9h3v9a1 1 0 0 1-1 1h-2"/><path d="M8 9h5M8 13h5"/>';
+function go(t){tab=t;stack=[];cur=null;sess=null;if(map){map.remove();map=null}nav();({leer:vLeer,zoek:vZoek,ont:vOnt,nieuws:vNieuws,meer:vMeer})[t]();scrollTo(0,0)}
 const pills=c=>`<span class="pill n">${c.n} nieuw</span><span class="pill l">${c.l} leren</span><span class="pill ${c.r?'due':''}">${c.r} herhaal</span>`;
 
 function vLeer(){
@@ -183,7 +183,7 @@ function vZoek(){
    ||'<p class="mut">Niets gevonden.</p>'};
  $('#q').oninput=run;run()}
 /* ---------- items: alles is gekoppeld ---------- */
-const TYPES={persoon:'Persoon',plaats:'Plaats',gebeurtenis:'Gebeurtenis',kunstwerk:'Kunstwerk',symbool:'Symbool',evenement:'Evenement',thema:'Thema',winkel:'Winkel',cafe:'Café',eten:'Eten',markt:'Markt',liedje:'Liedje',artiest:'Artiest',tekst:'Tekst'};
+const TYPES={persoon:'Persoon',plaats:'Plaats',gebeurtenis:'Gebeurtenis',kunstwerk:'Kunstwerk',symbool:'Symbool',evenement:'Evenement',thema:'Thema',winkel:'Winkel',cafe:'Café',eten:'Eten',markt:'Markt',liedje:'Liedje',beleef:'Beleef',artiest:'Artiest',tekst:'Tekst'};
 const PLEK=['winkel','cafe','eten','markt'],MUZ=['liedje','artiest'];
 let I={},BL={},WI={},stack=[],cur=null,focusId=null,TAAL=LS('taal','nl'),UIG={};
 const gm=()=>TAAL==='gents';
@@ -196,11 +196,11 @@ const short=o=>{const t=tx(o,'kort')||tx(o,'tekst');return(t.match(/^.*?[.!?](\s
 const zoekTxt=o=>o.zoek||[tx(o,'naam'),...linksOf(o).filter(i=>I[i].type==='artiest').map(i=>tx(I[i],'naam'))].join(' – ');
 const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch{}a.remove()}toast('Gekopieerd')};
 let ontSub=LS('ontSub','kaart');
-const SUBS=[['kaart','Kaart'],['tijd','Tijdlijn'],['plek','Plekken'],['muz','Muziek']];
+const SUBS=[['kaart','Kaart'],['tijd','Tijdlijn'],['plek','Plekken'],['beleef','Beleef'],['muz','Muziek']];
 function vOnt(){
  if(map){map.remove();map=null}
  $('#v').innerHTML=`<h2>Ontdek</h2><div class="seg">${SUBS.map(([k,n])=>`<button class="${k===ontSub?'on':''}" data-sub="${k}">${n}</button>`).join('')}</div><div id="sub"></div>`;
- ({kaart:vKaart,tijd:vTijd,plek:vPlek,muz:vMuz})[ontSub]()}
+ ({kaart:vKaart,tijd:vTijd,plek:vPlek,beleef:vBeleef,muz:vMuz})[ontSub]()}
 function vTijd(){
  const l=Object.values(I).filter(o=>o.y!=null).sort((a,b)=>a.y-b.y);
  $('#sub').innerHTML='<p class="mut">Van de eerste abdijen tot vandaag. Tik op een kaart of een naam voor meer.</p><div class="tl">'+l.map(o=>`<div class="card" data-i="${o.id}" style="cursor:pointer"><div class="yr">${E(o.j||'')}</div><h3>${E(tx(o,'naam'))}</h3>${par(tx(o,'tekst'))}${o.weetje?`<div class="fact">${E(tx(o,'weetje'))}</div>`:''}<div>${chips(linksOf(o))}</div></div>`).join('')+'</div>'}
@@ -209,9 +209,9 @@ function vItem(id,push){
  if(push&&cur)stack.push(cur);cur=id;
  const fw=linksOf(o),bk=(BL[id]||[]).filter(i=>!fw.includes(i)),ws=(o.woorden||[]).map(i=>WI[i]).filter(Boolean);
  const note=gm()?(!o.tekstG?'<p class="mut">Nog geen Gentse versie van deze tekst.</p>':o.gStatus!=='nagelezen'?'<p class="mut">Gentse tekst: nog niet nagelezen.</p>':''):'';
- $('#v').innerHTML=`<button class="sec" id="bk">← Terug</button><div class="card" style="margin-top:12px"><div class="yr">${E(TYPES[o.type]||o.type)}${o.j?' · '+E(o.j):''}${o.sub&&o.sub!==TYPES[o.type]?' · '+E(o.sub):''}</div><h3>${E(tx(o,'naam'))}</h3>${o.i?`<img class="wp" src="${o.i}" alt="">`:''}${par(tx(o,'tekst'))}${note}${o.weetje?`<div class="fact">${E(tx(o,'weetje'))}</div>`:''}
+ $('#v').innerHTML=`<button class="sec" id="bk">← Terug</button><div class="card" style="margin-top:12px"><div class="yr">${E(o.type==='beleef'?o.cat:(TYPES[o.type]||o.type))}${o.j?' · '+E(o.j):''}${o.sub&&o.sub!==TYPES[o.type]?' · '+E(o.sub):''}</div><h3>${E(tx(o,'naam'))}</h3>${o.i?`<img class="wp" src="${o.i}" alt="">`:''}${par(tx(o,'tekst'))}${note}${o.weetje?`<div class="fact">${E(tx(o,'weetje'))}</div>`:''}
  ${(o.velden||[]).map(v=>`<p><span class="mut">${E(v.l)}:</span> ${v.ids?chips(v.ids):E(v.v)}</p>`).join('')}${o.adres?`<p><span class="mut">Adres:</span> ${E(o.adres)}</p>`:''}
- <div class="r2">${A.has(o.id)?`<button data-a="${o.id}">▶ Beluister</button>`:''}${o.lat!=null?`<button class="sec" data-map="${o.id}">Op de kaart</button>`:''}${o.maps?`<a class="btn sec" style="text-align:center;text-decoration:none" href="${E(o.maps)}" target="_blank" rel="noopener">Open in kaarten</a>`:''}${o.type==='liedje'?`<button class="sec" data-copy="${E(zoekTxt(o))}">Kopieer</button>`:''}</div></div>
+ <div class="r2">${o.web?`<a class="btn" style="text-align:center;text-decoration:none" href="${E(o.web)}" target="_blank" rel="noopener">Website</a>`:''}${A.has(o.id)?`<button data-a="${o.id}">▶ Beluister</button>`:''}${o.lat!=null?`<button class="sec" data-map="${o.id}">Op de kaart</button>`:''}${o.maps?`<a class="btn sec" style="text-align:center;text-decoration:none" href="${E(o.maps)}" target="_blank" rel="noopener">Open in kaarten</a>`:''}${o.type==='liedje'?`<button class="sec" data-copy="${E(zoekTxt(o))}">Kopieer</button>`:''}</div></div>
  ${fw.length?`<h3>Zie ook</h3><div>${chips(fw)}</div>`:''}${bk.length?`<h3>Komt voor in</h3><div>${chips(bk)}</div>`:''}${ws.length?'<h3>Gentse woorden hierbij</h3>'+ws.map(item).join(''):''}`;
  $('#bk').onclick=()=>{if(stack.length)vItem(stack.pop(),false);else{cur=null;go(tab)}};scrollTo(0,0)}
 function vPlek(){
@@ -219,6 +219,20 @@ function vPlek(){
  $('#sub').innerHTML=`<p class="mut">Echt Gentse adressen. Controleer openingsuren zelf via de kaartlink.</p>${sel('pf',Object.fromEntries(ks.map(k=>[k,k])),'Alles')}<div id="pl"></div>`;
  const run=()=>{const f=$('#pf').value;$('#pl').innerHTML=l.filter(o=>f=='Alles'||lab(o)==f).map(o=>`<div class="card" data-i="${o.id}" style="cursor:pointer"><div class="yr">${E(lab(o))}${o.adres?' · '+E(o.adres):''}</div><h3>${E(tx(o,'naam'))}</h3><p>${E(short(o))}</p>${o.maps?`<a href="${E(o.maps)}" target="_blank" rel="noopener">Open in kaarten</a>`:''}</div>`).join('')};
  $('#pf').onchange=run;run()}
+function vBeleef(){
+ const l=Object.values(I).filter(o=>o.cat),cs=['Alles',...[...new Set(l.map(o=>o.cat))].sort((a,b)=>a.localeCompare(b,'nl'))];
+ $('#sub').innerHTML=`<p class="mut">Alles wat in Gent leeft: muziek, podium, film, musea, poppentheater en verenigingen. Kies een categorie.</p>${sel('bf',Object.fromEntries(cs.map(c=>[c,c])),LS('beleefCat','Alles'))}<div id="bl"></div>`;
+ const run=()=>{const f=$('#bf').value;LS.set('beleefCat',f);
+  $('#bl').innerHTML=l.filter(o=>f==='Alles'||o.cat===f).sort((a,b)=>a.cat.localeCompare(b.cat,'nl')||tx(a,'naam').localeCompare(tx(b,'naam'),'nl')).map(o=>`<div class="card" data-i="${o.id}" style="cursor:pointer"><div class="yr">${E(o.cat)}</div><h3>${E(tx(o,'naam'))}</h3><p>${E(short(o))}</p><div>${o.web?`<a href="${E(o.web)}" target="_blank" rel="noopener">Website</a>`:''}${o.web&&o.maps?' · ':''}${o.maps?`<a href="${E(o.maps)}" target="_blank" rel="noopener">Open in kaarten</a>`:''}</div></div>`).join('')};
+ $('#bf').onchange=run;run()}
+const ago=iso=>{if(!iso)return'';const m=(Date.now()-new Date(iso))/60000;if(m<60)return'zonet';if(m<1440)return Math.round(m/60)+' uur geleden';if(m<2880)return'gisteren';return new Date(iso).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})};
+async function vNieuws(){
+ $('#v').innerHTML='<h2>Nieuws</h2><p class="mut" id="nu">Nieuws laden…</p><div id="nl"></div>';
+ let NW;try{const r=await fetch('data/nieuws.json');NW=r.ok?await r.json():{items:[]}}catch{NW={items:[]}}
+ if(tab!=='nieuws')return;
+ const it=NW.items||[];
+ $('#nu').textContent=it.length?`Nieuws over Gent. Bijgewerkt ${ago(NW.updated)||'onlangs'}.`:'Nog geen nieuws beschikbaar. Kom later terug.';
+ $('#nl').innerHTML=it.map(n=>`<div class="card"><div class="yr">${E(n.b)} · ${E(ago(n.d))}</div><h3>${E(n.t)}</h3>${n.s?`<p>${E(n.s)}</p>`:''}<a href="${E(n.u)}" target="_blank" rel="noopener">Lees verder bij ${E(n.b)}</a></div>`).join('')}
 function vMuz(){
  const l=Object.values(I).filter(o=>MUZ.includes(o.type)).sort((a,b)=>tx(a,'naam').localeCompare(tx(b,'naam'),'nl'));
  $('#sub').innerHTML='<p class="mut">Gentse muziek om te ontdekken. Tik op een naam voor meer, of kopieer een titel om te zoeken in je muziekapp.</p>'+(l.length?'':'<p class="mut">Nog geen muziek toegevoegd.</p>')+[['liedje','Liedjes'],['artiest','Artiesten']].map(([ty,lb])=>{const r=l.filter(o=>o.type===ty);
