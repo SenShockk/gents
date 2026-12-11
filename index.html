@@ -13,6 +13,9 @@ body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;bac
 body:after{content:"";position:fixed;right:-18vw;bottom:8vh;width:90vw;height:90vw;max-width:520px;max-height:520px;z-index:-1;pointer-events:none;background:url(img/wapen.png) center/contain no-repeat;opacity:var(--crest)}
 #v{max-width:640px;margin:0 auto;padding:14px 14px 118px}
 h2{margin:8px 0 10px;font:800 30px/1.1 var(--disp)}
+body.gents h2:after{content:'Gents';margin-left:10px;font:600 12px system-ui,sans-serif;background:var(--go);color:#000;padding:3px 9px;border-radius:999px;vertical-align:middle}
+.gw{color:var(--go);border-bottom:2px dotted var(--go);font-weight:600}
+details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webkit-details-marker{display:none}.punt{border-top:1px solid var(--bd);padding:10px 0 2px}.punt p{margin:4px 0}
 h3{margin:18px 0 4px;font:600 14px var(--mono);color:var(--mut)}
 .mut{color:var(--mut);font-size:14px}p{margin:6px 0}a{color:var(--go)}
 .row,.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:13px 14px;margin:8px 0}
@@ -50,7 +53,7 @@ nav button.on:before{content:"";position:absolute;top:5px;right:calc(50% - 16px)
 .chip{display:inline-block;border:1px solid var(--go);color:var(--fg);border-radius:999px;padding:4px 12px;margin:4px 6px 0 0;font:500 14px var(--mono);background:none;cursor:pointer}
 .fact{border-left:3px solid var(--red);padding-left:10px;margin:8px 0;font-size:15px;color:var(--sand)}.src{color:var(--mut);font:400 11px var(--mono);margin-top:8px}
 .wp{display:block;max-width:55%;margin:8px auto}
-.seg{display:flex;gap:6px;overflow-x:auto;margin:6px 0 12px;padding-bottom:2px}.seg button{flex:1;white-space:nowrap;background:var(--card);color:var(--fg);border:1px solid var(--bd);padding:9px 12px}.seg button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:6px 0 12px}.seg button{background:transparent;color:var(--mut);border:1.5px solid var(--bd);padding:10px 6px;font-weight:500}.seg button.on{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
 #map{height:55vh;border-radius:18px;border:1px solid var(--bd);margin:8px 0;z-index:0;isolation:isolate;background:#efe9dc}
 .dot{width:18px;height:18px;border-radius:50%;background:var(--go);border:3px solid var(--bg)}
 .sl span{position:absolute;left:0;top:0;white-space:nowrap;font:600 11px system-ui,sans-serif;color:#3a342d;text-shadow:0 0 3px #efe9dc,0 0 3px #efe9dc,0 0 2px #efe9dc;pointer-events:none}
@@ -127,20 +130,30 @@ const play=o=>{const k=o.i||o.id;return A.has(k)?`<button class="pl" data-a="${k
 const item=o=>`<div class="card it"><div><b>${E(o.g)}</b><br><span class="mut">${E(o.n)}</span></div>${play(o)}</div>`;
 const sel=(id,o,v)=>`<select id="${id}">${Object.entries(o).map(([k,x])=>`<option value="${k}"${k==v?' selected':''}>${x}</option>`).join('')}</select>`;
 const IC={muz:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',leer:'<rect x="3" y="7" width="14" height="13" rx="2.5"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/>',zoek:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',tijd:'<path d="M12 3v18"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="15" r="2"/><path d="M14 7h6M4 15h6"/>',kaart:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',plek:'<path d="M4 9l1.500-5h13L20 9"/><path d="M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9"/><path d="M5.500 12v8h13v-8"/>',meer:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
-const TABS=()=>[['leer','Leer'],['zoek','Zoek'],['ont','Ontdek'],['nieuws','Nieuws'],['meer','Meer']];
+const TABS=()=>[['leer','Leer'],['ont','Ontdek'],['nieuws','Nieuws'],['meer','Meer']];
 const nav=()=>{$('#nav').innerHTML=TABS().map(([k,n])=>`<button class="${tab===k?'on':''}" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${n}</button>`).join('')};
 IC.ont=IC.kaart;IC.nieuws='<path d="M5 5h11v14H6a1 1 0 0 1-1-1z"/><path d="M16 9h3v9a1 1 0 0 1-1 1h-2"/><path d="M8 9h5M8 13h5"/>';
-function go(t){tab=t;stack=[];cur=null;sess=null;if(map){map.remove();map=null}nav();({leer:vLeer,zoek:vZoek,ont:vOnt,nieuws:vNieuws,meer:vMeer})[t]();scrollTo(0,0)}
+function go(t){tab=t;stack=[];cur=null;sess=null;if(map){map.remove();map=null}nav();({leer:vLeer,ont:vOnt,nieuws:vNieuws,meer:vMeer})[t]();scrollTo(0,0)}
 const pills=c=>`<span class="pill n">${c.n} nieuw</span><span class="pill l">${c.l} leren</span><span class="pill ${c.r?'due':''}">${c.r} herhaal</span>`;
 
+let leerSub=LS('leerSub','oef');
 function vLeer(){
  if(sess)return vSess();
- let h='<h2>Leer</h2><p class="mut">Je ziet een Gents woord of gezegde. Tik om de betekenis te zien en geef dan aan hoe goed je het wist.</p>';
+ $('#v').innerHTML=`<h2>Leer</h2><div class="seg">${[['oef','Oefenen'],['wb','Woordenboek']].map(([k,n])=>`<button class="${k===leerSub?'on':''}" data-lsub="${k}">${n}</button>`).join('')}</div><div id="lsub"></div>`;
+ leerSub==='wb'?vWb():vOef()}
+function vOef(){
+ let h='<p class="mut">Je ziet een Gents woord of gezegde. Tik om de betekenis te zien en geef dan aan hoe goed je het wist.</p>';
  for(const k of['w','g']){const b=buildQ(CARDS[k],k),S=srs(),seen=CARDS[k].filter(c=>S[c.id]&&S[c.id].t>0).length;
   h+=`<div class="row" data-s="${k}"><div class="t"><b>${SETS[k]}</b><div class="mut">${CARDS[k].length} items · ${seen} gezien</div><div style="margin:8px 0 0 -3px">${pills(b.c)}</div></div></div>`}
-const gl=Object.values(I).filter(o=>o.rub==='gents');
- if(gl.length)h+='<h3>Meer over het Gents</h3>'+gl.map(o=>`<div class="row" data-i="${o.id}"><div class="t"><b>${E(tx(o,'naam'))}</b><div class="mut">${E(short(o))}</div></div></div>`).join('');
- $('#v').innerHTML=h+stats()}
+ $('#lsub').innerHTML=h+stats()}
+function vWb(){
+ const all=[...D.w,...D.g];
+ $('#lsub').innerHTML='<input id="q" type="search" placeholder="Zoek een Gents of Nederlands woord…" autocomplete="off"><div id="r"></div>';
+ const run=()=>{const q=N($('#q').value.trim());
+  if(q.length<2){$('#r').innerHTML=`<p class="mut">${all.length} woorden en gezegden. Typ om te zoeken.</p>`;return}
+  const m=all.filter(o=>N(o.n).includes(q)||N(o.g).includes(q)),sc=o=>(N(o.n).startsWith(q)||N(o.g).startsWith(q))?0:1;m.sort((a,b)=>sc(a)-sc(b));
+  $('#r').innerHTML=m.length?m.slice(0,80).map(item).join('')+(m.length>80?`<p class="mut">${m.length} resultaten, verfijn je zoekopdracht.</p>`:''):'<p class="mut">Niets gevonden.</p>'};
+ $('#q').oninput=run;run()}
 function vSess(){
  const c=sess.cur;
  if(!c){const n=sess.done;$('#v').innerHTML=`<h2>Klaar voor nu</h2><p class="mut">${n} kaart${n==1?'':'en'} gedaan in deze sessie.</p><div class="r2"><button id="bk">Terug</button>${sess.hist&&sess.hist.length?'<button class="sec" id="un">↶ Ongedaan maken</button>':''}</div>`;$('#bk').onclick=()=>{sess=null;vLeer()};if($('#un'))$('#un').onclick=undo;return}
@@ -168,26 +181,22 @@ function stats(){
   const n=L[dayKey(+d)]?.r||0,lv=!n?0:n<=mx*.25?1:n<=mx*.5?2:n<=mx*.75?3:4;cells.push(`<i title="${dayKey(+d)}: ${n}" style="opacity:${[.1,.3,.5,.75,1][lv]}"></i>`)}
  const fm=Math.max(1,...fc),T=(b,s)=>`<div class="tile"><b>${b}</b><span>${s}</span></div>`;
  return`<h3>Statistieken</h3><div class="tiles">${T(L[dayKey()]?.r||0,'Vandaag')}${T(cur,'Reeks (dagen)')}${T(best,'Beste reeks')}${T(learned,'Gekend')}${T(mature,'Rijp (21d+)')}${T(r30?Math.round((1-a30/r30)*100)+'%':'–','Correct, 30d')}</div>
- <h3>Komende 14 dagen</h3><div class="fc14">${fc.map(n=>`<i title="${n}" style="height:${Math.round(n/fm*100)}%"></i>`).join('')}</div>
- <h3>Activiteit</h3><div class="heat">${cells.join('')}</div>`}
+ <h3>Komende 14 dagen</h3><div class="fc14">${fc.map(n=>`<i title="${n}" style="height:${Math.round(n/fm*100)}%"></i>`).join('')}</div>`}
 
-function vZoek(){
- const all=[...D.w,...D.g];
- $('#v').innerHTML='<h2>Zoek</h2><input id="q" type="search" placeholder="Zoek een woord, plek of persoon…" autocomplete="off"><div id="r"></div>';
- const run=()=>{const q=N($('#q').value.trim());
-  if(q.length<2){$('#r').innerHTML=`<p class="mut">${all.length} woorden en gezegden, ${Object.keys(I).length} plekken, personen en verhalen. Typ om te zoeken.</p>`;return}
-  const m=all.filter(o=>N(o.n).includes(q)||N(o.g).includes(q)),sc=o=>(N(o.n).startsWith(q)||N(o.g).startsWith(q))?0:1;m.sort((a,b)=>sc(a)-sc(b));
-  const h=Object.values(I).filter(o=>N(tx(o,'naam')).includes(q)||N(tx(o,'tekst')).includes(q)).slice(0,30);
-  $('#r').innerHTML=(m.length?m.slice(0,80).map(item).join('')+(m.length>80?`<p class="mut">${m.length} resultaten, verfijn je zoekopdracht.</p>`:''):'')
-   +(h.length?'<h3>In Gent</h3>'+h.map(o=>`<div class="card" data-i="${o.id}" style="cursor:pointer"><b>${E(tx(o,'naam'))}</b><br><span class="mut">${E(TYPES[o.type]||'')} · ${E(short(o))}</span></div>`).join(''):'')
-   ||'<p class="mut">Niets gevonden.</p>'};
- $('#q').oninput=run;run()}
 /* ---------- items: alles is gekoppeld ---------- */
 const TYPES={persoon:'Persoon',plaats:'Plaats',gebeurtenis:'Gebeurtenis',kunstwerk:'Kunstwerk',symbool:'Symbool',evenement:'Evenement',thema:'Thema',winkel:'Winkel',cafe:'Café',eten:'Eten',markt:'Markt',liedje:'Liedje',beleef:'Beleef',artiest:'Artiest',tekst:'Tekst'};
 const PLEK=['winkel','cafe','eten','markt'],MUZ=['liedje','artiest'];
 let I={},BL={},WI={},stack=[],cur=null,focusId=null,TAAL=LS('taal','nl'),UIG={};
 const gm=()=>TAAL==='gents';
 const tx=(o,f)=>(gm()&&o[f+'G'])||o[f]||'';
+const WR=/[A-Za-zÀ-ÿ'’]+|[^A-Za-zÀ-ÿ'’]+/g;
+function hl(o,f){const a=o[f]||'',g=o[f+'G'];if(!gm()||!g)return E(a);
+ const ta=a.match(WR)||[],tg=g.match(WR)||[];if(ta.length!==tg.length)return E(g);
+ return tg.map((t,i)=>t!==ta[i]?`<span class="gw">${E(t)}</span>`:E(t)).join('')}
+const tHTML=(o,f)=>hl(o,f).split(/\n\n+/).filter(Boolean).map(p=>`<p>${p}</p>`).join('');
+const glHtml=()=>{const gl=Object.values(I).filter(o=>o.rub==='gents');return gl.length?'<h3>Meer over het Gents</h3>'+gl.map(o=>`<div class="row" data-i="${o.id}"><div class="t"><b>${E(tx(o,'naam'))}</b><div class="mut">${E(short(o))}</div></div></div>`).join(''):''};
+function setTaal(v){TAAL=v;LS.set('taal',v);document.body.classList.toggle('gents',gm());refresh()}
+function refresh(){nav();if(cur)vItem(cur,false);else if(sess)vSess();else({leer:vLeer,ont:vOnt,nieuws:vNieuws,meer:vMeer})[tab]()}
 const par=t=>String(t||'').split(/\n\n+/).filter(Boolean).map(p=>`<p>${E(p)}</p>`).join('');
 const linksOf=o=>{const x=new Set(o.links||[]);(o.velden||[]).forEach(v=>(v.ids||[]).forEach(i=>x.add(i)));x.delete(o.id);return[...x].filter(i=>I[i])};
 function indexItems(arr){I={};BL={};arr.forEach(o=>I[o.id]=o);arr.forEach(o=>linksOf(o).forEach(l=>(BL[l]=BL[l]||[]).push(o.id)))}
@@ -195,23 +204,24 @@ const chips=ids=>ids.filter(i=>I[i]).map(i=>`<button class="chip" data-i="${i}">
 const short=o=>{const t=tx(o,'kort')||tx(o,'tekst');return(t.match(/^.*?[.!?](\s|$)/)||[t])[0].trim()};
 const zoekTxt=o=>o.zoek||[tx(o,'naam'),...linksOf(o).filter(i=>I[i].type==='artiest').map(i=>tx(I[i],'naam'))].join(' – ');
 const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch{}a.remove()}toast('Gekopieerd')};
+let MK={};
 let ontSub=LS('ontSub','kaart');
 const SUBS=[['kaart','Kaart'],['tijd','Tijdlijn'],['plek','Plekken'],['beleef','Beleef'],['muz','Muziek']];
 function vOnt(){
  if(map){map.remove();map=null}
- $('#v').innerHTML=`<h2>Ontdek</h2><div class="seg">${SUBS.map(([k,n])=>`<button class="${k===ontSub?'on':''}" data-sub="${k}">${n}</button>`).join('')}</div><div id="sub"></div>`;
+ $('#v').innerHTML=`<div class="top"><h2>Ontdek</h2><button class="sec" data-tg="1" style="flex:none;padding:7px 14px">${gm()?'Gents: aan':'Gents: uit'}</button></div><div class="seg">${SUBS.map(([k,n])=>`<button class="${k===ontSub?'on':''}" data-sub="${k}">${n}</button>`).join('')}</div><div id="sub"></div>`;
  ({kaart:vKaart,tijd:vTijd,plek:vPlek,beleef:vBeleef,muz:vMuz})[ontSub]()}
 function vTijd(){
  const l=Object.values(I).filter(o=>o.y!=null).sort((a,b)=>a.y-b.y);
- $('#sub').innerHTML='<p class="mut">Van de eerste abdijen tot vandaag. Tik op een kaart of een naam voor meer.</p><div class="tl">'+l.map(o=>`<div class="card" data-i="${o.id}" style="cursor:pointer"><div class="yr">${E(o.j||'')}</div><h3>${E(tx(o,'naam'))}</h3>${par(tx(o,'tekst'))}${o.weetje?`<div class="fact">${E(tx(o,'weetje'))}</div>`:''}<div>${chips(linksOf(o))}</div></div>`).join('')+'</div>'}
+ $('#sub').innerHTML='<p class="mut">Van de eerste abdijen tot vandaag. Tik op een kaart of een naam voor meer.</p><div class="tl">'+l.map(o=>`<div class="card" data-i="${o.id}" style="cursor:pointer"><div class="yr">${E(o.j||'')}</div><h3>${E(tx(o,'naam'))}</h3>${tHTML(o,'tekst')}${o.weetje?`<div class="fact">${hl(o,'weetje')}</div>`:''}<div>${chips(linksOf(o))}</div></div>`).join('')+'</div>'}
 function vItem(id,push){
  const o=I[id];if(!o)return;if(map){map.remove();map=null}
  if(push&&cur)stack.push(cur);cur=id;
  const fw=linksOf(o),bk=(BL[id]||[]).filter(i=>!fw.includes(i)),ws=(o.woorden||[]).map(i=>WI[i]).filter(Boolean);
  const note=gm()?(!o.tekstG?'<p class="mut">Nog geen Gentse versie van deze tekst.</p>':o.gStatus!=='nagelezen'?'<p class="mut">Gentse tekst: nog niet nagelezen.</p>':''):'';
- $('#v').innerHTML=`<button class="sec" id="bk">← Terug</button><div class="card" style="margin-top:12px"><div class="yr">${E(o.type==='beleef'?o.cat:(TYPES[o.type]||o.type))}${o.j?' · '+E(o.j):''}${o.sub&&o.sub!==TYPES[o.type]?' · '+E(o.sub):''}</div><h3>${E(tx(o,'naam'))}</h3>${o.i?`<img class="wp" src="${o.i}" alt="">`:''}${par(tx(o,'tekst'))}${note}${o.weetje?`<div class="fact">${E(tx(o,'weetje'))}</div>`:''}
+ $('#v').innerHTML=`<button class="sec" id="bk">← Terug</button><div class="card" style="margin-top:12px"><div class="yr">${E(o.type==='beleef'?o.cat:(TYPES[o.type]||o.type))}${o.j?' · '+E(o.j):''}${o.sub&&o.sub!==TYPES[o.type]?' · '+E(o.sub):''}</div><h3>${E(tx(o,'naam'))}</h3>${o.i?`<img class="wp" src="${o.i}" alt="">`:''}${tHTML(o,'tekst')}${note}${o.weetje?`<div class="fact">${hl(o,'weetje')}</div>`:''}
  ${(o.velden||[]).map(v=>`<p><span class="mut">${E(v.l)}:</span> ${v.ids?chips(v.ids):E(v.v)}</p>`).join('')}${o.adres?`<p><span class="mut">Adres:</span> ${E(o.adres)}</p>`:''}
- <div class="r2">${o.web?`<a class="btn" style="text-align:center;text-decoration:none" href="${E(o.web)}" target="_blank" rel="noopener">Website</a>`:''}${A.has(o.id)?`<button data-a="${o.id}">▶ Beluister</button>`:''}${o.lat!=null?`<button class="sec" data-map="${o.id}">Op de kaart</button>`:''}${o.maps?`<a class="btn sec" style="text-align:center;text-decoration:none" href="${E(o.maps)}" target="_blank" rel="noopener">Open in kaarten</a>`:''}${o.type==='liedje'?`<button class="sec" data-copy="${E(zoekTxt(o))}">Kopieer</button>`:''}</div></div>
+ <div class="r2">${(o.tekstG||o.naamG)?`<button class="sec" data-tg="1">${gm()?'Toon in het Nederlands':'Toon in het Gents'}</button>`:''}${o.web?`<a class="btn" style="text-align:center;text-decoration:none" href="${E(o.web)}" target="_blank" rel="noopener">Website</a>`:''}${A.has(o.id)?`<button data-a="${o.id}">▶ Beluister</button>`:''}${o.lat!=null?`<button class="sec" data-map="${o.id}">Op de kaart</button>`:''}${o.maps?`<a class="btn sec" style="text-align:center;text-decoration:none" href="${E(o.maps)}" target="_blank" rel="noopener">Open in kaarten</a>`:''}${o.type==='liedje'?`<button class="sec" data-copy="${E(zoekTxt(o))}">Kopieer</button>`:''}</div></div>
  ${fw.length?`<h3>Zie ook</h3><div>${chips(fw)}</div>`:''}${bk.length?`<h3>Komt voor in</h3><div>${chips(bk)}</div>`:''}${ws.length?'<h3>Gentse woorden hierbij</h3>'+ws.map(item).join(''):''}`;
  $('#bk').onclick=()=>{if(stack.length)vItem(stack.pop(),false);else{cur=null;go(tab)}};scrollTo(0,0)}
 function vPlek(){
@@ -219,19 +229,32 @@ function vPlek(){
  $('#sub').innerHTML=`<p class="mut">Echt Gentse adressen. Controleer openingsuren zelf via de kaartlink.</p>${sel('pf',Object.fromEntries(ks.map(k=>[k,k])),'Alles')}<div id="pl"></div>`;
  const run=()=>{const f=$('#pf').value;$('#pl').innerHTML=l.filter(o=>f=='Alles'||lab(o)==f).map(o=>`<div class="card" data-i="${o.id}" style="cursor:pointer"><div class="yr">${E(lab(o))}${o.adres?' · '+E(o.adres):''}</div><h3>${E(tx(o,'naam'))}</h3><p>${E(short(o))}</p>${o.maps?`<a href="${E(o.maps)}" target="_blank" rel="noopener">Open in kaarten</a>`:''}</div>`).join('')};
  $('#pf').onchange=run;run()}
+let beleefMode=LS('beleefMode','lijst');
+const MAANDEN=['Januari','Februari','Maart','April','Mei','Juni','Juli','Augustus','September','Oktober','November','December'];
 function vBeleef(){
  const l=Object.values(I).filter(o=>o.cat),cs=['Alles',...[...new Set(l.map(o=>o.cat))].sort((a,b)=>a.localeCompare(b,'nl'))];
- $('#sub').innerHTML=`<p class="mut">Alles wat in Gent leeft: muziek, podium, film, musea, poppentheater en verenigingen. Kies een categorie.</p>${sel('bf',Object.fromEntries(cs.map(c=>[c,c])),LS('beleefCat','Alles'))}<div id="bl"></div>`;
- const run=()=>{const f=$('#bf').value;LS.set('beleefCat',f);
-  $('#bl').innerHTML=l.filter(o=>f==='Alles'||o.cat===f).sort((a,b)=>a.cat.localeCompare(b.cat,'nl')||tx(a,'naam').localeCompare(tx(b,'naam'),'nl')).map(o=>`<div class="card" data-i="${o.id}" style="cursor:pointer"><div class="yr">${E(o.cat)}</div><h3>${E(tx(o,'naam'))}</h3><p>${E(short(o))}</p><div>${o.web?`<a href="${E(o.web)}" target="_blank" rel="noopener">Website</a>`:''}${o.web&&o.maps?' · ':''}${o.maps?`<a href="${E(o.maps)}" target="_blank" rel="noopener">Open in kaarten</a>`:''}</div></div>`).join('')};
- $('#bf').onchange=run;run()}
+ $('#sub').innerHTML=`<p class="mut">Alles wat in Gent leeft voor vrije tijd en ontspanning.</p><div class="seg">${[['lijst','Lijst'],['kal','Jaarkalender']].map(([k,n])=>`<button class="${k===beleefMode?'on':''}" data-bm="${k}">${n}</button>`).join('')}</div><div id="bv"></div>`;
+ if(beleefMode==='kal'){const m=Object.values(I).filter(o=>o.maand);
+  $('#bv').innerHTML=MAANDEN.map((n,i)=>{const r=m.filter(o=>o.maand.includes(i+1));return`<h3>${n}</h3>${r.length?`<div>${chips(r.map(o=>o.id))}</div>`:'<p class="mut">–</p>'}`}).join('');return}
+ $('#bv').innerHTML=`<input id="bq" type="search" placeholder="Zoek in Beleef…" autocomplete="off">${sel('bf',Object.fromEntries(cs.map(c=>[c,c])),LS('beleefCat','Alles'))}<div id="bl"></div>`;
+ const run=()=>{const f=$('#bf').value,q=N($('#bq').value.trim());LS.set('beleefCat',f);
+  $('#bl').innerHTML=l.filter(o=>(f==='Alles'||o.cat===f)&&(q.length<2||N(tx(o,'naam')).includes(q)||N(tx(o,'tekst')).includes(q))).sort((a,b)=>a.cat.localeCompare(b.cat,'nl')||tx(a,'naam').localeCompare(tx(b,'naam'),'nl')).map(o=>`<div class="card" data-i="${o.id}" style="cursor:pointer"><div class="yr">${E(o.cat)}</div><h3>${E(tx(o,'naam'))}</h3><p>${E(short(o))}</p><div>${o.web?`<a href="${E(o.web)}" target="_blank" rel="noopener">Website</a>`:''}${o.web&&o.maps?' · ':''}${o.maps?`<a href="${E(o.maps)}" target="_blank" rel="noopener">Open in kaarten</a>`:''}</div></div>`).join('')||'<p class="mut">Niets gevonden.</p>'};
+ $('#bf').onchange=run;$('#bq').oninput=run;run()}
 const ago=iso=>{if(!iso)return'';const m=(Date.now()-new Date(iso))/60000;if(m<60)return'zonet';if(m<1440)return Math.round(m/60)+' uur geleden';if(m<2880)return'gisteren';return new Date(iso).toLocaleDateString('nl-BE',{day:'numeric',month:'long'})};
+const UITK={goedgekeurd:'✓ Goedgekeurd',afgewezen:'✕ Afgewezen',uitgesteld:'⏸ Uitgesteld',info:'ℹ Ter info'};
+const dNL=d=>new Date(d).toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'});
+function gemeenteHtml(GM){
+ const v=(GM.vergaderingen||[]).slice(0,4);
+ if(!v.length)return'<h3>Stadsbestuur</h3><div class="card"><p class="mut">Nog geen samenvatting van de gemeenteraad beschikbaar.</p></div>';
+ return'<h3>Stadsbestuur: wat is er beslist?</h3>'+v.map((m,i)=>`<details class="card"${i===0?' open':''}><summary><div class="yr">${E(m.orgaan)} · ${E(dNL(m.datum))}</div><h3>${E(m.titel)}</h3></summary>${m.intro?`<p>${E(m.intro)}</p>`:''}${(m.punten||[]).map(p=>`<div class="punt"><b>${E(p.t)}</b> <span class="pill">${E(UITK[p.uitkomst]||p.uitkomst)}</span><p>${E(p.uitleg||'')}</p>${p.impact?`<div class="fact">${E(p.impact)}</div>`:''}</div>`).join('')}${m.link?`<p><a href="${E(m.link)}" target="_blank" rel="noopener">Alle details bij Stad Gent</a></p>`:''}</details>`).join('')}
 async function vNieuws(){
- $('#v').innerHTML='<h2>Nieuws</h2><p class="mut" id="nu">Nieuws laden…</p><div id="nl"></div>';
- let NW;try{const r=await fetch('data/nieuws.json');NW=r.ok?await r.json():{items:[]}}catch{NW={items:[]}}
+ $('#v').innerHTML='<h2>Nieuws</h2><div id="gm"></div><h3>Nieuws over Gent</h3><p class="mut" id="nu">Nieuws laden…</p><div id="nl"></div>';
+ const J=async n=>{try{const r=await fetch('data/'+n+'.json');return r.ok?await r.json():{}}catch{return{}}};
+ const[NW,GM]=await Promise.all([J('nieuws'),J('gemeente')]);
  if(tab!=='nieuws')return;
+ $('#gm').innerHTML=gemeenteHtml(GM);
  const it=NW.items||[];
- $('#nu').textContent=it.length?`Nieuws over Gent. Bijgewerkt ${ago(NW.updated)||'onlangs'}.`:'Nog geen nieuws beschikbaar. Kom later terug.';
+ $('#nu').textContent=it.length?`Bijgewerkt ${ago(NW.updated)||'onlangs'}.`:'Nog geen nieuws beschikbaar. Kom later terug.';
  $('#nl').innerHTML=it.map(n=>`<div class="card"><div class="yr">${E(n.b)} · ${E(ago(n.d))}</div><h3>${E(n.t)}</h3>${n.s?`<p>${E(n.s)}</p>`:''}<a href="${E(n.u)}" target="_blank" rel="noopener">Lees verder bij ${E(n.b)}</a></div>`).join('')}
 function vMuz(){
  const l=Object.values(I).filter(o=>MUZ.includes(o.type)).sort((a,b)=>tx(a,'naam').localeCompare(tx(b,'naam'),'nl'));
@@ -242,15 +265,18 @@ const dec=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i]/1e5,a[i+1]/1e5
 async function loadMap(){if(MP!==null)return MP;try{const r=await fetch('data/gent-kaart.json');MP=r.ok?await r.json():false}catch{MP=false}return MP}
 function vKaart(){
  const g=Object.values(I).filter(o=>o.lat!=null);
- $('#sub').innerHTML='<div id="map"></div><div id="kl"></div>';
- $('#kl').innerHTML=g.map(o=>`<div class="row" data-k="${o.id}"><div class="t"><b>${E(tx(o,'naam'))}</b><div class="mut">${E(short(o))}</div></div></div>`).join('');
+ $('#sub').innerHTML=`<input id="ks" type="search" placeholder="Zoek een plek op de kaart…" autocomplete="off"><div id="kr"></div><div id="map"></div>`;
+ const run=()=>{const q=N($('#ks').value.trim());if(q.length<2){$('#kr').innerHTML='';return}
+  const m=g.filter(o=>N(tx(o,'naam')).includes(q)||N(tx(o,'tekst')).includes(q)||N(o.adres||'').includes(q)).slice(0,8);
+  $('#kr').innerHTML=m.length?m.map(o=>`<div class="row" data-k="${o.id}"><div class="t"><b>${E(tx(o,'naam'))}</b><div class="mut">${E(short(o))}</div></div></div>`).join(''):'<p class="mut">Niets gevonden op de kaart.</p>'};
+ $('#ks').oninput=run;
  loadMap().then(m=>{if(tab!=='ont'||ontSub!=='kaart'||map||!$('#map'))return;m?drawVec(m):drawTiles()})}
 function mkMap(bb){
- const Lf=window.L;
+ const Lf=window.L;MK={};
  map=Lf.map('map',{preferCanvas:true,zoomSnap:.5,minZoom:14,maxZoom:19,maxBounds:[[bb[0]-.004,bb[1]-.006],[bb[2]+.004,bb[3]+.006]],maxBoundsViscosity:1}).setView([51.0538,3.725],15.5);
  map.attributionControl.setPrefix(false);
  if(location.hash==='#admin')map.on('contextmenu',e=>Lf.popup().setLatLng(e.latlng).setContent(`<b>Nieuw punt?</b><br>${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}<br><span class="mut">Stuur me deze coördinaten met een beschrijving.</span>`).openOn(map));
- Object.values(I).filter(o=>o.lat!=null).forEach(o=>Lf.marker([o.lat,o.lon],{icon:Lf.divIcon({className:'',html:'<div class="dot"></div>',iconSize:[18,18]})}).addTo(map)
+ Object.values(I).filter(o=>o.lat!=null).forEach(o=>MK[o.id]=Lf.marker([o.lat,o.lon],{icon:Lf.divIcon({className:'',html:'<div class="dot"></div>',iconSize:[18,18]})}).addTo(map)
   .bindPopup(`<b>${E(tx(o,'naam'))}</b><br>${E(short(o))}<br><button class="chip" data-i="${o.id}">Lees meer</button>`));
  if(focusId&&I[focusId]){map.setView([I[focusId].lat,I[focusId].lon],17);focusId=null}
  return Lf}
@@ -293,12 +319,13 @@ function vMeer(){
  const std=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  $('#v').innerHTML=`<h2>Meer</h2><h3>Zo klap je Gents</h3><div class="card"><p>• <b>oo</b> spreek je uit als <b>uu</b>.</p><p>• <b>aa</b> klinkt als <b>oa</b>.</p><p>• Korte klanken zoals <b>a</b> rek je lang uit (kat = ka-atte).</p><p>• De <b>h</b> spreek je zelden uit.</p></div>
  <h3>Weetjes</h3>${D.weet.map(t=>`<div class="card">${E(t)}</div>`).join('')}
+ ${glHtml()}
  <h3>Taal van de teksten</h3>${sel('tl',{nl:'Nederlands',gents:'Gents (waar beschikbaar)'},TAAL)}
  <h3>Uiterlijk</h3>${sel('th',{light:'Licht',dark:'Donker',system:'Volg toestel'},LS('theme','light'))}
  <h3>Nieuwe kaarten per dag</h3>${sel('nl',{5:'5',10:'10',20:'20',40:'40',80:'80'},LS('newlimit',20))}
  <h3>Back-up van je voortgang</h3><div class="r2"><button id="ex">Exporteer</button><button class="sec" id="im">Importeer</button><button class="sec" id="rs">Wis alles</button></div><input type="file" id="fi" accept=".json" hidden>
  <h3>Installeren</h3>${std?'<p class="mut">De app staat al op je toestel.</p>':ip?'<button id="ins">Installeer deze app</button>':ios?'<p>Tik in Safari op <b>Deel</b> (vierkantje met pijl) en kies <b>Zet op beginscherm</b>.</p>':'<p class="mut">Gebruik het menu van je browser: “App installeren” of “Toevoegen aan startscherm”.</p>'}`;
- $('#tl').onchange=e=>{TAAL=e.target.value;LS.set('taal',TAAL);nav();vMeer()};$('#th').onchange=e=>{LS.set('theme',e.target.value);applyTheme()};$('#nl').onchange=e=>LS.set('newlimit',+e.target.value);
+ $('#tl').onchange=e=>setTaal(e.target.value);$('#th').onchange=e=>{LS.set('theme',e.target.value);applyTheme()};$('#nl').onchange=e=>LS.set('newlimit',+e.target.value);
  if($('#ins'))$('#ins').onclick=()=>{ip.prompt();ip=null;vMeer()};
  $('#ex').onclick=()=>{const o={v:2};['srs','log','newcnt','theme','newlimit','taal'].forEach(k=>o[k]=LS(k,null));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='gents-backup.json';a.click()};
  $('#im').onclick=()=>$('#fi').click();
@@ -312,7 +339,10 @@ document.addEventListener('click',e=>{
  const cp=e.target.closest('[data-copy]');if(cp){copy(cp.dataset.copy);return}
  const mp=e.target.closest('[data-map]');if(mp){focusId=mp.dataset.map;ontSub='kaart';LS.set('ontSub','kaart');go('ont');return}
  const sb=e.target.closest('[data-sub]');if(sb){ontSub=sb.dataset.sub;LS.set('ontSub',ontSub);vOnt();return}
- const k=e.target.closest('[data-k]');if(k&&map){const p=I[k.dataset.k];map.flyTo([p.lat,p.lon],17);scrollTo(0,0);return}
+ const k=e.target.closest('[data-k]');if(k&&map){const p=I[k.dataset.k],m=MK[k.dataset.k];map.flyTo([p.lat,p.lon],17);if(m)map.once('moveend',()=>m.openPopup());$('#kr').innerHTML='';$('#ks').value='';return}
+ const tg=e.target.closest('[data-tg]');if(tg){setTaal(gm()?'nl':'gents');return}
+ const ls=e.target.closest('[data-lsub]');if(ls){leerSub=ls.dataset.lsub;LS.set('leerSub',leerSub);vLeer();return}
+ const bm=e.target.closest('[data-bm]');if(bm){beleefMode=bm.dataset.bm;LS.set('beleefMode',beleefMode);vBeleef();return}
  const d=e.target.closest('[data-i]');if(d){vItem(d.dataset.i,true);return}
  const s=e.target.closest('[data-s]');if(s&&tab==='leer'&&!sess){startSess(s.dataset.s);return}
   const t=e.target.closest('#nav [data-t]');if(t)go(t.dataset.t)});
@@ -321,7 +351,7 @@ document.addEventListener('keydown',e=>{if(tab!=='leer'||!sess||!sess.cur||e.tar
  else if(sess.show&&'1234'.includes(e.key)&&e.key)grade(+e.key);else if(e.key==='z')undo()});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(tab=='meer')vMeer()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
-applyTheme();nav();
+applyTheme();document.body.classList.toggle('gents',gm());nav();
 const obs=new MutationObserver(()=>{clearTimeout(uiT.t);uiT.t=setTimeout(uiT,60)});
 function uiT(){if(TAAL!=='gents'||!Object.values(UIG).some(Boolean))return;obs.disconnect();
  const w=document.createTreeWalker($('#v'),NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const v=n.nodeValue.trim();if(UIG[v])n.nodeValue=n.nodeValue.replace(v,UIG[v])}
