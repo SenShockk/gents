@@ -61,8 +61,34 @@ def parse(data, bron):
             out.append({"t": titel, "u": link, "b": b, "d": d.isoformat() if d else None, "s": samen})
     return out
 
+STOP = set("de het een van voor met naar bij door over uit aan als dat die dit zijn wordt worden heeft hebben meer maar ook niet nog tot dan wel nieuwe nieuw gent gentse gentenaars".split())
+
+def kern(t):
+    return {w for w in re.findall(r"[a-zà-ÿ0-9]{4,}", t.lower()) if w not in STOP}
+
+def dubbel(a, b):
+    ka, kb = kern(a["t"]), kern(b["t"])
+    if not ka or not kb: return False
+    if a.get("d") and b.get("d"):
+        if abs(dt.datetime.fromisoformat(a["d"]).timestamp() - dt.datetime.fromisoformat(b["d"]).timestamp()) > 3 * 86400: return False
+    gem = len(ka & kb)
+    if gem >= 2 and min(len(ka), len(kb)) >= 3 and gem / min(len(ka), len(kb)) >= 0.6: return True
+    from difflib import SequenceMatcher
+    return SequenceMatcher(None, a["t"].lower(), b["t"].lower()).ratio() > 0.85
+
+def ontdubbel(lijst):
+    """Zelfde verhaal van meerdere bronnen: houd er één over (liefst met samenvatting, dan de recentste)."""
+    beste, uit = sorted(lijst, key=lambda i: (not i["s"], -(dt.datetime.fromisoformat(i["d"]).timestamp() if i["d"] else 0))), []
+    for i in beste:
+        if not any(dubbel(i, j) for j in uit): uit.append(i)
+    return uit
+
 def main():
-    bronnen = json.loads((ROOT / "scripts" / "nieuwsbronnen.json").read_text(encoding="utf-8"))
+    cfg = json.loads((ROOT / "scripts" / "nieuwsbronnen.json").read_text(encoding="utf-8"))
+    if isinstance(cfg, list): cfg = {"bronnen": cfg}
+    bronnen = cfg["bronnen"]
+    verplicht = [re.compile(x, re.I) for x in cfg.get("verplicht", [])]
+    uitsluiten = [re.compile(x, re.I) for x in cfg.get("uitsluiten", [])]
     pad = ROOT / "data" / "nieuws.json"
     oud = json.loads(pad.read_text(encoding="utf-8")) if pad.exists() else {"items": []}
     items = {i["u"]: i for i in oud.get("items", [])}
@@ -73,8 +99,10 @@ def main():
             nieuw = parse(get(b["url"]), b["naam"])
         except Exception as ex:
             print(f"FOUT  {b['naam']}: {ex}"); continue
-        f = [re.compile(x, re.I) for x in (b.get("filter") or [])]
-        if f: nieuw = [i for i in nieuw if any(r.search(i["t"] + " " + i["s"]) for r in f)]
+        tekst_ = lambda i: i["t"] + " " + i["s"]
+        voor = len(nieuw)
+        nieuw = [i for i in nieuw if (not verplicht or any(r.search(tekst_(i)) for r in verplicht)) and not any(r.search(tekst_(i)) for r in uitsluiten)]
+        print(f"      {voor - len(nieuw)} berichten weggefilterd (niet over Gent, of roddel/drama)")
         for i in nieuw: items[i["u"]] = i
         gelukt += 1
         print(f"OK    {b['naam']}: {len(nieuw)} berichten")
@@ -83,6 +111,7 @@ def main():
     nu = dt.datetime.now(dt.timezone.utc)
     grens = (nu - dt.timedelta(days=MAX_DAGEN)).isoformat()
     lijst = [i for i in items.values() if (i["d"] or nu.isoformat()) >= grens]
+    lijst = ontdubbel(lijst)
     lijst.sort(key=lambda i: i["d"] or "", reverse=True)
     pad.write_text(json.dumps({"updated": nu.isoformat(), "items": lijst[:MAX_ITEMS]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(lijst[:MAX_ITEMS])} berichten opgeslagen.")

@@ -1,14 +1,21 @@
-[
-  {
-    "naam": "Google Nieuws (Gent)",
-    "url": "https://news.google.com/rss/search?q=%22Stad+Gent%22+OR+Gentenaars+OR+%22in+Gent%22+when:7d&hl=nl&gl=BE&ceid=BE:nl",
-    "aan": true,
-    "filter": null
-  },
-  {
-    "naam": "VOEG HIER EEN EIGEN RSS-FEED TOE",
-    "url": "https://VOORBEELD.be/rss.xml",
-    "aan": false,
-    "filter": ["\\bGent\\w*", "\\bGentenaar\\w*"]
-  }
-]
+{
+  "verplicht": ["\\bGent\\w*"],
+  "uitsluiten": [
+    "roddel\\w*", "gossip", "bn['’]?er\\w*", "bekende vlaming\\w*", "celebrit\\w*", "showbizz",
+    "relatiebreuk", "verloofd", "zwanger\\w*", "naaktfoto\\w*", "schandaal", "ruzie\\w*",
+    "moord\\w*", "doodgesto\\w*", "doodgeschot\\w*", "doodslag", "verkracht\\w*", "aanranding",
+    "steekpartij", "schietpartij", "lijk gevonden", "dodelijk\\w*"
+  ],
+  "bronnen": [
+    {
+      "naam": "Google Nieuws (Gent)",
+      "url": "https://news.google.com/rss/search?q=%22Stad+Gent%22+OR+Gentenaars+OR+%22in+Gent%22+when:7d&hl=nl&gl=BE&ceid=BE:nl",
+      "aan": true
+    },
+    {
+      "naam": "VOEG HIER EEN EIGEN RSS-FEED TOE",
+      "url": "https://VOORBEELD.be/rss.xml",
+      "aan": false
+    }
+  ]
+}
