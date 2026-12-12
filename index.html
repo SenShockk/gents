@@ -15,7 +15,7 @@ body:after{content:"";position:fixed;right:-18vw;bottom:8vh;width:90vw;height:90
 h2{margin:8px 0 10px;font:800 30px/1.1 var(--disp)}
 body.gents h2:after{content:'Gents';margin-left:10px;font:600 12px system-ui,sans-serif;background:var(--go);color:#000;padding:3px 9px;border-radius:999px;vertical-align:middle}
 .gw{color:var(--go);border-bottom:2px dotted var(--go);font-weight:600}
-details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webkit-details-marker{display:none}.punt{border-top:1px solid var(--bd);padding:10px 0 2px}.punt p{margin:4px 0}
+details.card>summary{cursor:pointer;list-style:none}details.card>summary::-webkit-details-marker{display:none}.punt{border-top:1px solid var(--bd);padding:10px 0 2px}.punt p{margin:4px 0}details.card ul{padding-left:20px;margin:6px 0}details.card li{margin:4px 0}
 h3{margin:18px 0 4px;font:600 14px var(--mono);color:var(--mut)}
 .mut{color:var(--mut);font-size:14px}p{margin:6px 0}a{color:var(--go)}
 .row,.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:13px 14px;margin:8px 0}
@@ -246,7 +246,7 @@ const dNL=d=>new Date(d).toLocaleDateString('nl-BE',{day:'numeric',month:'long',
 function gemeenteHtml(GM){
  const v=(GM.vergaderingen||[]).slice(0,4);
  if(!v.length)return'<h3>Stadsbestuur</h3><div class="card"><p class="mut">Nog geen samenvatting van de gemeenteraad beschikbaar.</p></div>';
- return'<h3>Stadsbestuur: wat is er beslist?</h3>'+v.map((m,i)=>`<details class="card"${i===0?' open':''}><summary><div class="yr">${E(m.orgaan)} · ${E(dNL(m.datum))}</div><h3>${E(m.titel)}</h3></summary>${m.intro?`<p>${E(m.intro)}</p>`:''}${(m.punten||[]).map(p=>`<div class="punt"><b>${E(p.t)}</b> <span class="pill">${E(UITK[p.uitkomst]||p.uitkomst)}</span><p>${E(p.uitleg||'')}</p>${p.impact?`<div class="fact">${E(p.impact)}</div>`:''}</div>`).join('')}${m.link?`<p><a href="${E(m.link)}" target="_blank" rel="noopener">Alle details bij Stad Gent</a></p>`:''}</details>`).join('')}
+ return'<h3>Stadsbestuur: wat is er beslist?</h3>'+v.map((m,i)=>`<details class="card"${i===0?' open':''}><summary><div class="yr">${E(m.orgaan)} · ${E(dNL(m.datum))}</div><h3>${E(m.titel)}</h3></summary>${m.intro?`<p>${E(m.intro)}</p>`:''}${(m.kort||[]).length?`<h3>Het belangrijkste</h3><ul>${m.kort.map(k=>`<li>${E(k)}</li>`).join('')}</ul>`:''}${(m.punten||[]).length?'<h3>Alle punten</h3>':''}${(m.punten||[]).map(p=>`<div class="punt"><b>${E(p.t)}</b> <span class="pill">${E(UITK[p.uitkomst]||p.uitkomst)}</span><p>${E(p.uitleg||'')}</p>${p.impact?`<div class="fact">${E(p.impact)}</div>`:''}${(p.links||[]).length?`<div>${chips(p.links)}</div>`:''}</div>`).join('')}${m.bron?`<p class="mut">${E(m.bron)}</p>`:''}${m.link?`<p><a href="${E(m.link)}" target="_blank" rel="noopener">Alle details bij Stad Gent</a></p>`:''}</details>`).join('')}
 async function vNieuws(){
  $('#v').innerHTML='<h2>Nieuws</h2><div id="gm"></div><h3>Nieuws over Gent</h3><p class="mut" id="nu">Nieuws laden…</p><div id="nl"></div>';
  const J=async n=>{try{const r=await fetch('data/'+n+'.json');return r.ok?await r.json():{}}catch{return{}}};
