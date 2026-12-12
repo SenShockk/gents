@@ -69,6 +69,7 @@ nav button.on:before{content:"";position:absolute;top:5px;right:calc(50% - 16px)
 const $=s=>document.querySelector(s);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const N=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const DEF_UIT=['**oo** spreek je uit als **uu**.','**aa** klinkt als **oa**.','Korte klanken zoals **a** rek je lang uit (kat = ka-atte).','De **h** spreek je zelden uit.'];
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('gl2_'+k));return v??d}catch{return d}};
 LS.set=(k,v)=>{try{localStorage.setItem('gl2_'+k,JSON.stringify(v))}catch{}};
 const SETS={w:'Woorden',g:'Gezegden'},DAY=86400000,STEPS=[1,10];
@@ -317,7 +318,7 @@ function drawVec(m){
 /* ---------- meer ---------- */
 function vMeer(){
  const std=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- $('#v').innerHTML=`<h2>Meer</h2><h3>Zo klap je Gents</h3><div class="card"><p>• <b>oo</b> spreek je uit als <b>uu</b>.</p><p>• <b>aa</b> klinkt als <b>oa</b>.</p><p>• Korte klanken zoals <b>a</b> rek je lang uit (kat = ka-atte).</p><p>• De <b>h</b> spreek je zelden uit.</p></div>
+ $('#v').innerHTML=`<h2>Meer</h2><h3>Zo klap je Gents</h3><div class="card">${(D.uitspraak&&D.uitspraak.length?D.uitspraak:DEF_UIT).map(r=>`<p>• ${E(r).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>`).join('')}</div>
  <h3>Weetjes</h3>${D.weet.map(t=>`<div class="card">${E(t)}</div>`).join('')}
  ${glHtml()}
  <h3>Taal van de teksten</h3>${sel('tl',{nl:'Nederlands',gents:'Gents (waar beschikbaar)'},TAAL)}
@@ -362,7 +363,7 @@ obs.observe(document.body,{childList:true,subtree:true});
 (async()=>{
  const J=n=>fetch('data/'+n+'.json').then(r=>r.json());
  try{const[w,g,x,a,it,ui]=await Promise.all([J('woorden'),J('gezegden'),J('extra'),J('audio'),J('items'),J('ui-gents').catch(()=>({}))]);
-  D.w=w;D.g=g;D.weet=x.weetjes;A=new Set(a);UIG=ui;indexItems(it);[...w,...g].forEach(o=>WI[o.i]=o);
+  D.w=w;D.g=g;D.weet=x.weetjes;D.uitspraak=x.uitspraak||[];A=new Set(a);UIG=ui;indexItems(it);[...w,...g].forEach(o=>WI[o.i]=o);
   for(const s of['w','g'])CARDS[s]=D[s].map(o=>({id:o.i+':g',o,dir:1}));go('leer')}
  catch{$('#v').innerHTML='<p>Kon de gegevens niet laden. Open de app eenmalig met internet.</p>'}
  if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
