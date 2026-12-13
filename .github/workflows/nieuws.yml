@@ -1,7 +1,7 @@
 name: Nieuws bijwerken
 on:
   schedule:
-    - cron: '23 */3 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
