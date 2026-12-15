@@ -5,11 +5,12 @@ import xml.etree.ElementTree as ET
 from difflib import SequenceMatcher
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 UA = "GentsLerenNieuws/1.0 (persoonlijk project)"
-MAX_DAGEN, MAX_SAMENV = 30, 320
-MAX_ITEMS = {"gent": 60, "wereld": 40}
+MAX_SAMENV = 320
+MAX_ITEMS = {"gent": 40, "wereld": 40}
 
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=25).read()
@@ -54,7 +55,7 @@ def parse(data, bron):
         norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
         if samen and (norm(samen).startswith(norm(titel)[:25]) or len(samen) < 25): samen = ""
         if titel and link:
-            out.append({"t": titel, "u": link, "b": b, "d": d.isoformat() if d else None, "s": samen})
+            out.append({"t": titel, "u": link, "b": b, "d": (d or dt.datetime.now(dt.timezone.utc)).isoformat(), "s": samen})
     return out
 
 STOP = set("de het een van voor met naar bij door over uit aan als dat die dit zijn wordt worden heeft hebben meer maar ook niet nog tot dan wel nieuwe nieuw gent gentse gentenaars".split())
@@ -104,7 +105,9 @@ def main():
     if not gelukt:
         print("Geen enkele bron werkte, nieuws.json blijft ongewijzigd."); return
     nu = dt.datetime.now(dt.timezone.utc)
-    grens = (nu - dt.timedelta(days=MAX_DAGEN)).isoformat()
+    # enkel vandaag en de twee dagen ervoor (Belgische tijd); de oudste dag verdwijnt zodra een nieuwe dag begint
+    lokaal = nu.astimezone(ZoneInfo("Europe/Brussels"))
+    grens = (lokaal.replace(hour=0, minute=0, second=0, microsecond=0) - dt.timedelta(days=2)).astimezone(dt.timezone.utc).isoformat()
     uit = []
     for g in ("gent", "wereld"):
         l = [i for i in items.values() if i.get("c", "gent") == g and (i["d"] or nu.isoformat()) >= grens
