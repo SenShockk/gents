@@ -80,6 +80,7 @@ def main():
     if isinstance(cfg, list): cfg = {"bronnen": cfg}
     verplicht, uit_alle, uit_wereld = rx(cfg.get("verplicht")), rx(cfg.get("uitsluiten")), rx(cfg.get("uitsluiten_wereld"))
     uit_bronnen = [x.lower() for x in cfg.get("uitsluiten_bronnen", [])]
+    toegestaan = [x.lower() for x in cfg.get("alleen_bronnen", [])]
     pad = ROOT / "data" / "nieuws.json"
     oud = json.loads(pad.read_text(encoding="utf-8")) if pad.exists() else {"items": []}
     items = {i["u"]: i for i in oud.get("items", [])}
@@ -95,6 +96,7 @@ def main():
         t_ = lambda i: i["t"] + " " + i["s"]
         voor = len(nieuw)
         nieuw = [i for i in nieuw if not any(x in i["b"].lower() for x in uit_bronnen)
+                 and (not toegestaan or any(x in i["b"].lower() for x in toegestaan))
                  and (not eis or any(r.search(t_(i)) for r in eis)) and not any(r.search(t_(i)) for r in uit)]
         for i in nieuw: i["c"] = groep; items[i["u"]] = i
         gelukt += 1

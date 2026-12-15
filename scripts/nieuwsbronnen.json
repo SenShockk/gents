@@ -26,34 +26,6 @@
     "lijk gevonden",
     "dodelijk\\w*"
   ],
-  "uitsluiten_wereld": [
-    "oorlog",
-    "aanslag",
-    "terreur\\w*",
-    "dode\\w*",
-    "doden",
-    "slachtoffer\\w*",
-    "ramp\\w*",
-    "ongeluk\\w*",
-    "ongeval\\w*",
-    "crash",
-    "overstroming\\w*",
-    "brand\\w*",
-    "explosie",
-    "gijzel\\w*",
-    "Trump",
-    "Poetin",
-    "Oekraïne",
-    "Gaza",
-    "Israël",
-    "Rusland",
-    "verkiezing\\w*",
-    "politie\\w*",
-    "rechtszaak",
-    "fraude",
-    "aangehouden",
-    "opgepakt"
-  ],
   "uitsluiten_bronnen": [
     "HLN",
     "Het Laatste Nieuws"
@@ -64,70 +36,7 @@
       "url": "https://news.google.com/rss/search?q=%22Stad+Gent%22+OR+Gentenaars+OR+%22in+Gent%22+when:7d&hl=nl&gl=BE&ceid=BE:nl",
       "aan": true,
       "groep": "gent"
-    },
-    {
-      "naam": "Scientias.nl",
-      "url": "https://www.scientias.nl/feed/",
-      "aan": true,
-      "groep": "wereld"
-    },
-    {
-      "naam": "Kennislink",
-      "url": "https://www.kennislink.nl/feed/",
-      "aan": true,
-      "groep": "wereld"
-    },
-    {
-      "naam": "NOS Tech (ruimte, wetenschap)",
-      "url": "https://feeds.nos.nl/nosnieuwstech",
-      "aan": true,
-      "groep": "wereld",
-      "verplicht": [
-        "ruimte",
-        "planeet",
-        "telescoop",
-        "sterrenstelsel",
-        "astronaut",
-        "maan\\b",
-        "mars\\b",
-        "ontdek\\w*",
-        "onderzoek\\w*",
-        "wetenschap\\w*",
-        "geneesk\\w*",
-        "vaccin\\w*",
-        "behandeling\\w*",
-        "natuur\\w*",
-        "dier\\w*"
-      ]
-    },
-    {
-      "naam": "NOS Opmerkelijk (dieren en natuur)",
-      "url": "https://feeds.nos.nl/nosnieuwsopmerkelijk",
-      "aan": true,
-      "groep": "wereld",
-      "verplicht": [
-        "dier\\w*",
-        "natuur\\w*",
-        "walvis\\w*",
-        "vogel\\w*",
-        "hond\\b",
-        "katten?\\b",
-        "olifant\\w*",
-        "soort\\b",
-        "ontdek\\w*"
-      ]
-    },
-    {
-      "naam": "NASA (Engels)",
-      "url": "https://www.nasa.gov/rss/dyn/breaking_news.rss",
-      "aan": false,
-      "groep": "wereld"
-    },
-    {
-      "naam": "Good News Network (Engels)",
-      "url": "https://www.goodnewsnetwork.org/feed/",
-      "aan": false,
-      "groep": "wereld"
     }
-  ]
+  ],
+  "alleen_bronnen": []
 }
