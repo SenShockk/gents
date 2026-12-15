@@ -260,16 +260,43 @@ const gemeenteHtml=GM=>{const v=(GM.vergaderingen||[]).slice(0,4);
 const rawBase=()=>{const h=location.hostname,r=location.pathname.split('/')[1];return h.endsWith('.github.io')&&r?`https://raw.githubusercontent.com/${h.split('.')[0]}/${r}/main/data/`:''};
 async function nieuwsFetch(n){const rb=rawBase();
  for(const u of(rb?[rb+n+'.json']:[]).concat(['data/'+n+'.json'])){try{const r=await fetch(u,{cache:'no-store'});if(r.ok)return await r.json()}catch{}}return{}}
-let nwGroup=LS('nwGroup','gent'),NWD={};
+let nwGroup='gent',NWD={};
+const winStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-2);return d.getTime()};
+const KS=new Set('de het een van voor met naar bij door over uit aan als dat die dit zijn wordt worden heeft hebben meer maar ook niet nog tot dan wel nieuwe nieuw gent gentse gentenaars'.split(' '));
+const kern=t=>new Set((t.toLowerCase().match(/[a-zà-ÿ0-9]{4,}/g)||[]).filter(w=>!KS.has(w)));
+function dubbelN(a,b){const ka=kern(a.t),kb=kern(b.t);if(!ka.size||!kb.size)return false;
+ if(a.d&&b.d&&Math.abs(new Date(a.d)-new Date(b.d))>3*864e5)return false;
+ let g=0;ka.forEach(w=>{if(kb.has(w))g++});const m=Math.min(ka.size,kb.size);return g>=2&&m>=3&&g/m>=.6}
+const ontdub=l=>{const out=[];for(const i of[...l].sort((x,y)=>(!x.s-!y.s)||(new Date(y.d)-new Date(x.d))))if(!out.some(j=>j.u===i.u||dubbelN(i,j)))out.push(i);return out};
+/* eigen verversing via een gratis tussenserver, als de automatische taak op GitHub niet draait */
+const PROX=[u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://corsproxy.io/?'+encodeURIComponent(u)];
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h||'';return(d.textContent||'').replace(/\s+/g,' ').trim()};
+async function liveFeed(b){
+ for(const p of PROX){try{const r=await fetch(p(b.url));if(!r.ok)continue;
+  const x=new DOMParser().parseFromString(await r.text(),'text/xml');
+  const its=[...x.querySelectorAll('item')].map(e=>{const g=n=>(e.querySelector(n)?.textContent||'').trim();
+   const src=g('source')||b.naam;let t=strip(g('title'));if(t.endsWith(' - '+src))t=t.slice(0,-src.length-3).trim();
+   let s=strip(g('description')).slice(0,320);const nr=z=>z.toLowerCase().replace(/[^a-z0-9]/g,'');if(s.length<25||nr(s).startsWith(nr(t).slice(0,25)))s='';
+   const d=g('pubDate');return{t,u:g('link'),b:src,d:d?new Date(d).toISOString():new Date().toISOString(),s,c:'gent'}}).filter(i=>i.t&&i.u);
+  if(its.length)return its}catch{}}return[]}
+async function liveNieuws(){
+ try{const cfg=await(await fetch('scripts/nieuwsbronnen.json',{cache:'no-store'})).json();
+  const rx=l=>(l||[]).map(x=>new RegExp(x,'i')),ver=rx(cfg.verplicht),uit=rx(cfg.uitsluiten),ub=(cfg.uitsluiten_bronnen||[]).map(x=>x.toLowerCase()),al=(cfg.alleen_bronnen||[]).map(x=>x.toLowerCase());
+  let all=[];for(const b of cfg.bronnen.filter(b=>b.aan&&(b.groep||'gent')==='gent'))all=all.concat(await liveFeed(b));
+  return all.filter(i=>{const l=i.b.toLowerCase(),t=i.t+' '+i.s;return!ub.some(x=>l.includes(x))&&(!al.length||al.some(x=>l.includes(x)))&&(!ver.length||ver.some(r=>r.test(t)))&&!uit.some(r=>r.test(t))})}catch{return[]}}
 function renderNieuws(){
- const it=(NWD.items||[]).filter(n=>(n.c||'gent')==='gent');
+ const it=ontdub((NWD.items||[]).filter(n=>(n.c||'gent')==='gent'&&new Date(n.d)>=winStart())).sort((a,b)=>new Date(b.d)-new Date(a.d)).slice(0,40);
  $('#nu').textContent=it.length?`Bijgewerkt ${ago(NWD.updated)||'onlangs'}.`:'Nog geen nieuws beschikbaar. Kom later terug.';
  $('#nl').innerHTML=it.map(n=>`<div class="card"><div class="yr">${E(n.b)} · ${E(ago(n.d))}</div><h3>${E(n.t)}</h3>${n.s?`<p>${E(n.s)}</p>`:''}<a href="${E(n.u)}" target="_blank" rel="noopener">Lees verder bij ${E(n.b)}</a></div>`).join('')}
 async function vNieuws(){
  $('#v').innerHTML='<h2>Nieuws</h2><div id="gm"></div><h3>Nieuws over Gent</h3><p class="mut" id="nu">Nieuws laden…</p><div id="nl"></div>';
  const[NW,GM]=await Promise.all([nieuwsFetch('nieuws'),nieuwsFetch('gemeente')]);
  if(tab!=='nieuws')return;
- NWD=NW;$('#gm').innerHTML=gemeenteHtml(GM);renderNieuws()}
+ NWD=NW;$('#gm').innerHTML=gemeenteHtml(GM);renderNieuws();
+ if(!NW.updated||Date.now()-new Date(NW.updated)>3*36e5){
+  const lc=LS('nwLive',null);
+  if(lc&&Date.now()-lc.t<30*6e4){NWD={...NW,items:[...(NW.items||[]),...lc.items]};renderNieuws()}
+  else{const live=await liveNieuws();if(live.length){LS.set('nwLive',{t:Date.now(),items:live});NWD={...NW,items:[...(NW.items||[]),...live],updated:new Date().toISOString()};if(tab==='nieuws')renderNieuws()}}}}
 function vSagen(){
  const l=Object.values(I).filter(o=>o.type==='sage');
  $('#sub').innerHTML='<p class="mut">Volksverhalen uit Gent, uit de bundel Gentianen (Stad Gent, 1955).</p>'+l.map(o=>`<div class="card" data-i="${o.id}" style="cursor:pointer"><h3>${E(tx(o,'naam'))}</h3><p>${E(short(o))}</p></div>`).join('')}
@@ -375,7 +402,7 @@ document.addEventListener('click',e=>{
  const ls=e.target.closest('[data-lsub]');if(ls){leerSub=ls.dataset.lsub;LS.set('leerSub',leerSub);vLeer();return}
  const bm=e.target.closest('[data-bm]');if(bm){beleefMode=bm.dataset.bm;LS.set('beleefMode',beleefMode);vBeleef();return}
  const d=e.target.closest('[data-i]');if(d){if(!cur)origin={tab,scroll:scrollY};vItem(d.dataset.i,true);return}
- const ng=e.target.closest('[data-ng]');if(ng){nwGroup=ng.dataset.ng;LS.set('nwGroup',nwGroup);renderNieuws();return}
+ 
  const s=e.target.closest('[data-s]');if(s&&tab==='leer'&&!sess){startSess(s.dataset.s);return}
   const t=e.target.closest('#nav [data-t]');if(t)go(t.dataset.t)});
 document.addEventListener('keydown',e=>{if(tab!=='leer'||!sess||!sess.cur||e.target.matches('input,select'))return;
